@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { VIDEOS, MATERIALS, CLASSES, ALL_SUBJECTS, subjectsFor } from './data.js';
+import { WHY } from './why.js';
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
@@ -135,6 +136,8 @@ export default function Page({ path }) {
   const nt = route.match(/^notes-(9|10|11|12)-(.+)$/);
   const ns = nt && ALL_SUBJECTS.find(s => slug(s) === nt[2]);
   if (ns) return <Library key={path} init={{ ...none, cls: nt[1], sub: ns }} type="Notes" title={`📄 Class ${nt[1]} ${ns} notes`} />;
+  const why = WHY.find(w => 'why-' + w.id === route);
+  if (why) return <Box title={'⭐ ' + why.title}><p className="perk why-text">{why.text || 'Content will be added soon.'}</p><a className="chip" href="#/">← Back to Home</a></Box>;
   const cls = route.match(/^class-(9|10|11|12)$/);
   if (cls) return <Box title={`🎓 Class ${cls[1]} – choose a subject`}><Tiles items={subjectsFor(+cls[1]).map((s, i) => [s, `#/class-${cls[1]}-${slug(s)}`, COLORS[i % 7]])} /></Box>;
   const cs = route.match(/^class-(9|10|11|12)-(.+)$/);
