@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const to = name => '#/' + slug(name);
+const Ic = ({ n }) => <i className="ic" style={{ backgroundPositionX: (n / 16) * 100 + '%' }} />;
 
-const NAV = [['🏠','Home'],['📘','Courses'],['📄','Study Materials'],['🏆','Tests & Quizzes'],['🤖','AI Teacher'],['ℹ️','About Us'],['📞','Contact Us']];
-const CLASSES = [['Class 9','📘','blue'],['Class 10','📖','yellow'],['Class 11','🧪','pink'],['Class 12','🧮','violet']];
-const SUBJECTS = [['📕','हिंदी','Hindi','pink'],['🔤','English','','blue'],['🧮','गणित','Maths','violet'],['🧪','विज्ञान','Science','cyan'],['🌍','सामाजिक विज्ञान','Social Science','yellow'],['🕉️','संस्कृत','Sanskrit','orange']];
-const FEATURES = [['▶️','Video Lectures','Chapter-wise lessons','pink'],['📄','Notes & PDFs','Handwritten & digital','blue'],['✅','Practice Tests','Chapter & full test','green'],['🤖','AI Teacher','Ask any doubt','violet'],['🕸️','Mind Maps','Visual learning','orange'],['🗂️','Flashcards','Quick revision','yellow'],['📅','Study Planner','Plan & track','cyan'],['👥','Study Together','Study with friends','pink']];
+const NAV = [['🏠','Home'],['📘','Courses'],['📄','Study Materials'],['🏆','Tests & Quizzes'],['🤖','AI Teacher'],['ℹ️','About Us'],['📞','Contact']];
+const CLASSES = [['Class 9',0,'violet'],['Class 10',1,'blue'],['Class 11',2,'green'],['Class 12',3,'yellow']];
+const SUBJECTS = [[4,'हिंदी','Hindi','pink'],[5,'English','','blue'],[6,'गणित','Maths','violet'],[7,'विज्ञान','Science','green'],[8,'सामाजिक विज्ञान','Social Science','yellow'],['🕉️','संस्कृत','Sanskrit','orange'],[9,'Drawing','','pink']];
+const FEATURES = [[10,'Video Lectures','Chapter-wise lessons','pink'],[11,'Notes & PDFs','Handwritten & digital','blue'],[12,'Practice Tests','Chapter & full test','green'],[13,'AI Teacher','Ask any doubt','violet'],[14,'Mind Maps','Visual learning','orange'],[15,'Flashcards','Quick revision','yellow'],[16,'Study Planner','Plan & track','cyan'],['👥','Study Together','Study with friends','pink']];
 const COURSES = [['Class 10 – Maths','वास्तविक संख्याएँ','📐','violet'],['Class 10 – Science','रासायनिक अभिक्रियाएँ','⚗️','blue'],['Class 10 – Hindi','पाठ व काव्य','📚','orange']];
 const PERKS = ['UP Board focused content','Easy, exam-oriented explanations','Hindi and English medium','Learn at your own pace'];
 const FAQ = [['Who is this platform for?','UP Board students of Class 9 to 12.'],['Is it free?','The plan is to keep learning free for students.'],['Are all features ready?','Not yet. The website is being built in phases.'],['Which languages?','Hindi and English medium.']];
@@ -21,7 +22,7 @@ function Header() {
       <a className="logo" href="#/"><span>🎓</span><div><b>Think Trek Academy</b><small>Learn • Practice • Revise • Achieve</small></div></a>
       <nav>{NAV.map(([i, n]) => n === 'Courses'
         ? <details key={n}><summary>{i} Courses ▾</summary><div>{CLASSES.map(c => <a key={c[0]} href={to(c[0])}>{c[0]}</a>)}<a href="#/courses">All courses</a></div></details>
-        : <a key={n} className={n === 'Home' ? 'on' : ''} href={n === 'Home' ? '#/' : to(n)}>{i} {n}</a>)}
+        : <a key={n} className={n === 'Home' ? 'on' : ''} href={n === 'Home' ? '#/' : to(n === 'Contact' ? 'Contact Us' : n)}>{i} {n}</a>)}
       </nav>
       <form onSubmit={search}><input value={q} onChange={e => setQ(e.target.value)} placeholder="🔍 Search chapters, topics..." aria-label="Search" /></form>
       <a className="btn purple" href="#/login">👤 Login / Sign Up</a>
@@ -41,7 +42,8 @@ function Home() {
           <a className="btn gold" href="#/courses">Explore Courses →</a>
           <a className="btn ghost" href="#/login">▶ Start Learning Free</a>
         </div>
-        <img src="/images/students.webp" alt="Two students with a notebook and a laptop" />
+        <img className="school" src="/images/school.webp" alt="" />
+        <img className="stu" src="/images/students.webp" alt="Two students with a notebook and a laptop" />
       </div>
       <aside className="start">
         <h2>Get Started Today 🚀</h2>
@@ -51,10 +53,10 @@ function Home() {
     </div>
     <div className="stats">{[['👥','Class 9–12','UP Board'],['📚','6','Core subjects'],['🌐','2','Mediums'],['🧠','Mind Maps','& Flashcards'],['🎯','Exam','Focused']].map(([i,a,b]) => <div key={b}><span>{i}</span><p><b>{a}</b>{b}</p></div>)}</div>
     <div className="two">
-      <Panel title="🎓 Choose Your Class"><div className="grid four">{CLASSES.map(([n,i,c]) => <a key={n} className={'card ' + c} href={to(n)}><b>{n}</b><small>UP Board</small><span>{i}</span></a>)}</div></Panel>
-      <Panel title="📚 Explore Popular Subjects"><div className="grid six">{SUBJECTS.map(([i,n,e,c]) => <a key={n} className={'card ' + c} href={to(e || n)}><span>{i}</span><b>{n}</b>{e && <small>({e})</small>}</a>)}</div></Panel>
+      <Panel title="🎓 Choose Your Class"><div className="grid four">{CLASSES.map(([n,i,c]) => <a key={n} className={'card ' + c} href={to(n)}><b>{n}</b><small>UP Board</small><Ic n={i} /><u>›</u></a>)}</div></Panel>
+      <Panel title="📚 Explore Popular Subjects"><div className="grid six">{SUBJECTS.map(([i,n,e,c]) => <a key={n} className={'card ' + c} href={to(e || n)}>{typeof i === 'number' ? <Ic n={i} /> : <span>{i}</span>}<b>{n}</b>{e && <small>({e})</small>}</a>)}</div></Panel>
     </div>
-    <Panel title="⚡ Our Top Features"><div className="grid four">{FEATURES.map(([i,n,d,c]) => <a key={n} className={'card row ' + c} href={to(n)}><span>{i}</span><p><b>{n}</b><small>{d}</small></p></a>)}</div></Panel>
+    <Panel title="⚡ Our Top Features"><div className="grid four">{FEATURES.map(([i,n,d,c]) => <a key={n} className={'card row ' + c} href={to(n)}>{typeof i === 'number' ? <Ic n={i} /> : <span>{i}</span>}<p><b>{n}</b><small>{d}</small></p></a>)}</div></Panel>
     <div className="two wide">
       <Panel title="🔥 Trending Courses"><div className="grid three">{COURSES.map(([tag,n,i,c]) => <a key={n} className="course" href={to(tag)}><div className={c}><span className="pill">{tag}</span><h3>{n}</h3><span>{i}</span></div><p>Open course →</p></a>)}</div></Panel>
       <Panel title="⭐ Why Choose Think Trek Academy?">{PERKS.map(x => <p className="perk" key={x}>✅ {x}</p>)}</Panel>
