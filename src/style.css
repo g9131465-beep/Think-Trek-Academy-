@@ -118,3 +118,6 @@ img.sp{border-radius:8px}
 .vpage .lesson:nth-child(6n+2) i{background:#fde68a}.vpage .lesson:nth-child(6n+3) i{background:#a7f3d0}.vpage .lesson:nth-child(6n+4) i{background:#fbcfe8}.vpage .lesson:nth-child(6n+5) i{background:#fed7aa}.vpage .lesson:nth-child(6n) i{background:#ddd6fe}
 .vpage .chip:nth-of-type(1){background:#d1fae5}.vpage .chip:nth-of-type(2){background:#fef3c7}.vpage .chip:nth-of-type(3){background:#dbeafe}
 @media(min-width:1000px){.vpage .banner{margin-bottom:-4.4%}.picks{padding-right:12px}.picks b{width:auto}.picks>div:first-child{min-height:3.6vw;margin-top:0}}
+/* Login and dashboard */
+.auth{width:100%;max-width:720px;margin:0 auto}.auth form{display:grid;gap:10px;margin-bottom:8px}.auth input,.auth select{width:100%;border:2px solid #d8b4fe;border-radius:30px;padding:11px 16px;font:inherit;background:#fff;color:#2e1065}.auth .btn{border:0;cursor:pointer;font-size:16px}
+.welcome{background:linear-gradient(120deg,#4c1d95,#9333ea,#ec4899);color:#fff;border-radius:22px;padding:20px}.welcome h2{font-size:28px;margin:0}

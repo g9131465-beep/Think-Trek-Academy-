@@ -1,13 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { VIDEOS, MATERIALS, CLASSES, ALL_SUBJECTS, subjectsFor } from './data.js';
 import { WHY } from './why.js';
+import Account from './Account.jsx';
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
 
 function useStore(key, start) {
   const [v, set] = useState(() => { try { return JSON.parse(localStorage.getItem(key)) ?? start; } catch { return start; } });
-  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }, [key, v]);
+  useEffect(() => {
+    try { const s = JSON.stringify(v); if (localStorage.getItem(key) !== s) { localStorage.setItem(key, s); dispatchEvent(new Event('store')); } } catch {}
+  }, [key, v]);
+  useEffect(() => {
+    const f = () => { try { set(JSON.parse(localStorage.getItem(key)) ?? start); } catch {} };
+    addEventListener('loaded', f); return () => removeEventListener('loaded', f);
+  }, [key]);
   return [v, set];
 }
 const toggle = (list, x) => (list.includes(x) ? list.filter(i => i !== x) : [...list, x]);
@@ -144,6 +151,7 @@ const COLORS = ['violet', 'blue', 'green', 'yellow', 'pink', 'orange', 'cyan'];
 export default function Page({ path }) {
   const [route, query = ''] = path.split('?');
   const none = { cls: '', sub: '', q: '' };
+  if (['login', 'student-dashboard', 'my-profile'].includes(route)) return <Account key={route} route={route} />;
   if (route === 'courses') return <Box title="🎓 Courses"><Tiles items={CLASSES.map((c, i) => ['Class ' + c, '#/class-' + c, COLORS[i]])} /></Box>;
   if (route === 'subjects') return <Box title="📚 Subjects"><Tiles items={ALL_SUBJECTS.map((s, i) => [s, '#/' + slug(s), COLORS[i % 7]])} /></Box>;
   if (route === 'video-lectures') return <Videos key={path} init={{ cls: '10', sub: 'English', q: '' }} />;

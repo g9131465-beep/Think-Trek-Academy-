@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 import Page from './Pages.jsx';
+import { useUser } from './Account.jsx';
 import { WHY } from './why.js';
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -25,6 +26,7 @@ const Panel = ({ title, id, children }) => <section className="panel" id={id}><h
 
 function Header() {
   const [q, setQ] = useState('');
+  const user = useUser();
   const search = e => { e.preventDefault(); if (q.trim()) location.hash = '#/search?' + encodeURIComponent(q.trim()); };
   return (
     <header>
@@ -34,7 +36,7 @@ function Header() {
         : <a key={n} className={(location.hash.replace('#/', '') === (n === 'Home' ? '' : slug(n))) ? 'on' : ''} href={n === 'Home' ? '#/' : to(n === 'Contact' ? 'Contact Us' : n)}>{i} {n}</a>)}
       </nav>
       <form onSubmit={search}><input value={q} onChange={e => setQ(e.target.value)} placeholder="🔍 Search chapters, topics..." aria-label="Search" /></form>
-      <a className="btn purple" href="#/login">👤 Login / Sign Up</a>
+      <a className="btn purple" href={user ? '#/student-dashboard' : '#/login'}>👤 {user ? 'My Dashboard' : 'Login / Sign Up'}</a>
     </header>
   );
 }
