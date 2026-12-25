@@ -132,6 +132,9 @@ export default function Page({ path }) {
     const init = { ...none, q: decodeURIComponent(query) };
     return <div key={path} className="stack"><Videos init={init} /><Library init={init} title="📄 Study Materials" /></div>;
   }
+  const nt = route.match(/^notes-(9|10|11|12)-(.+)$/);
+  const ns = nt && ALL_SUBJECTS.find(s => slug(s) === nt[2]);
+  if (ns) return <Library key={path} init={{ ...none, cls: nt[1], sub: ns }} type="Notes" title={`📄 Class ${nt[1]} ${ns} notes`} />;
   const cls = route.match(/^class-(9|10|11|12)$/);
   if (cls) return <Box title={`🎓 Class ${cls[1]} – choose a subject`}><Tiles items={subjectsFor(+cls[1]).map((s, i) => [s, `#/class-${cls[1]}-${slug(s)}`, COLORS[i % 7]])} /></Box>;
   const cs = route.match(/^class-(9|10|11|12)-(.+)$/);
