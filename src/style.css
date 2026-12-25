@@ -104,3 +104,17 @@ progress{width:100%;accent-color:#7c3aed}
 /* Teacher shown in full, standing over the class panel */
 .banner{position:relative;z-index:1;pointer-events:none}
 @media(min-width:1000px){.vpage .banner{margin-bottom:-4%}.picks{padding-right:30%}.picks b{width:100%}}
+/* Colourful Video Lectures */
+body{background:radial-gradient(circle at 8% 12%,#fbcfe8 0,transparent 28%),radial-gradient(circle at 92% 30%,#bae6fd 0,transparent 28%),radial-gradient(circle at 15% 80%,#fde68a 0,transparent 26%),radial-gradient(circle at 85% 90%,#ddd6fe 0,transparent 30%),#f6efff;background-attachment:fixed}
+.sp{display:inline-block;flex:none;width:30px;height:30px;background:url(/images/icons.webp) 0 0/1700% 100% no-repeat;object-fit:cover;font-style:normal}
+.sp.tile{background:linear-gradient(135deg,#fde047,#fb7185,#a855f7);border-radius:9px;text-align:center;line-height:30px;font-size:17px}
+img.sp{border-radius:8px}
+.side{background:linear-gradient(#fff 20%,#fbcfe8,#c4b5fd)}.side a{background:#ffffffb3}
+.picks{padding:8px 12px}.picks>div{flex-wrap:nowrap;gap:6px;margin:5px 0;overflow-x:auto}.picks b{width:auto;min-width:120px;flex:none}
+.picks button{display:flex;flex:1 0 auto;justify-content:center;align-items:center;gap:4px;padding:4px 8px;font-size:13px;border-color:var(--c);background:var(--b);color:#1e1b4b}.picks>div:first-child button{flex:0 0 100px;min-height:34px}
+.picks button:nth-of-type(1){--c:#ec4899;--b:#fce7f3}.picks button:nth-of-type(2){--c:#3b82f6;--b:#dbeafe}.picks button:nth-of-type(3){--c:#8b5cf6;--b:#ede9fe}.picks button:nth-of-type(4){--c:#10b981;--b:#d1fae5}.picks button:nth-of-type(5){--c:#f59e0b;--b:#fef3c7}.picks button:nth-of-type(6){--c:#f97316;--b:#ffedd5}.picks button:nth-of-type(7){--c:#06b6d4;--b:#cffafe}
+.picks button.on{background:linear-gradient(90deg,var(--c),#6d28d9);color:#fff;border-color:#fff;box-shadow:0 4px 10px #4c1d9550}
+.vpage .watch>.panel:first-child{background:linear-gradient(#fef3c7,#fff 110px)}.vpage .watch>.panel:last-child{background:linear-gradient(160deg,#fff,#fce7f3)}
+.vpage .lesson:nth-child(6n+2) i{background:#fde68a}.vpage .lesson:nth-child(6n+3) i{background:#a7f3d0}.vpage .lesson:nth-child(6n+4) i{background:#fbcfe8}.vpage .lesson:nth-child(6n+5) i{background:#fed7aa}.vpage .lesson:nth-child(6n) i{background:#ddd6fe}
+.vpage .chip:nth-of-type(1){background:#d1fae5}.vpage .chip:nth-of-type(2){background:#fef3c7}.vpage .chip:nth-of-type(3){background:#dbeafe}
+@media(min-width:1000px){.vpage .banner{margin-bottom:-4.4%}.picks{padding-right:12px}.picks b{width:auto}.picks>div:first-child{min-height:3.6vw;margin-top:0}}
