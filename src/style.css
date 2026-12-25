@@ -88,3 +88,19 @@ progress{width:100%;accent-color:#7c3aed}
 /* Whole picture, slightly smaller, so the hair is not cut */
 .whycard{background-size:auto 85%,auto}.whycard h3{position:relative}.whycard a{width:61%;font-size:11px}
 @media(max-width:1000px){.whycard a{font-size:12px}}
+/* Video Lectures page */
+@media(min-width:1150px) and (max-width:1500px){header>nav a[href="#/about-us"],header>nav a[href="#/contact-us"]{display:none}}
+.vpage{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:start}
+.side{background:linear-gradient(#fff,#e9d5ff);border-radius:22px;padding:10px;display:grid;gap:4px;box-shadow:0 6px 22px #7c3aed24}
+.side a{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;font-weight:600;font-size:14px}.side a.on{background:linear-gradient(90deg,#be185d,#ec4899);color:#fff}.side>b{background:#e9d5ff;border-radius:12px;padding:6px 10px;margin-top:8px}
+.banner{display:block;width:100%;height:auto;border-radius:0 0 18px 18px}
+.picks>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.picks b{width:140px}
+.picks button{border:2px solid #c4b5fd;background:#fff;color:#2e1065;border-radius:30px;padding:6px 18px;font:600 15px Hind,sans-serif}.picks button.on{background:linear-gradient(90deg,#5b21b6,#9333ea);color:#fff;border-color:transparent}
+.vpage .watch{grid-template-columns:minmax(0,2fr) minmax(0,3fr);margin:0;align-items:start}
+.lessons{max-height:430px;overflow:auto}.vpage .lesson{display:flex;gap:10px;align-items:center}.vpage .lesson i{font-style:normal;flex:none;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:#dbeafe}.vpage .lesson span{margin-left:auto}
+.vpage .lesson.on{background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff}.vpage .lesson.on i{background:#fff;color:#5b21b6}
+.chip.notes{border:2px solid #a21caf;background:#fff}
+@media(max-width:900px){.vpage{grid-template-columns:1fr}.side{display:flex;overflow-x:auto}.side a{white-space:nowrap}.side>b{display:none}.vpage .watch{grid-template-columns:1fr}.vpage .watch>div:last-child{order:-1}}
+/* Teacher shown in full, standing over the class panel */
+.banner{position:relative;z-index:1;pointer-events:none}
+@media(min-width:1000px){.vpage .banner{margin-bottom:-4%}.picks{padding-right:30%}.picks b{width:100%}}

@@ -57,39 +57,58 @@ function Player({ id, videoKey }) {
   return <div className="player" ref={box} />;
 }
 
-function Videos({ init }) {
+const SIDE = [['🏠','Dashboard','student-dashboard'],['▶️','Video Lectures','video-lectures'],['📄','Notes & PDFs','notes-pdfs'],['✅','Practice Tests','practice-tests'],['🤖','AI Teacher','ai-teacher'],['🕸️','Mind Maps & Flashcards','mind-maps-flashcards'],['📓','Digital Notebook','digital-notebook'],['📅','Study Planner','study-planner']];
+const MINE = [['📚','My Courses','courses'],['⬇️','Downloads','downloads'],['🕒','Watch Later','watch-later'],['📊','Progress','progress']];
+const ICON = { Hindi: 'अ', English: 'Aa', Maths: '√x', Science: '🧪', 'Social Science': '🌍', Sanskrit: '🕉️', Drawing: '🎨', Physics: '⚛️', Chemistry: '⚗️', Biology: '🧬' };
+
+function Videos({ init, later }) {
   const [f, setF] = useState(init);
   const [done, setDone] = useStore('done', []);
   const [fav, setFav] = useStore('favVideos', []);
   const [last, setLast] = useStore('lastVideo', '');
-  const [onlyFav, setOnlyFav] = useState(false);
+  const [shared, setShared] = useState('');
   const all = VIDEOS.filter(v => ytId(v.url));
-  const list = all.filter(v => match(v, f) && (!onlyFav || fav.includes(v.url)));
+  const list = all.filter(v => (later ? fav.includes(v.url) : match(v, f)));
   const cur = list.find(v => v.url === last) || list[0];
   const count = list.filter(v => done.includes(v.url)).length;
-  const notes = cur ? MATERIALS.filter(m => m.cls === cur.cls && m.subject === cur.subject && m.chapter === cur.chapter) : [];
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: cur.title, url: cur.url });
+      else { await navigator.clipboard.writeText(cur.url); setShared(cur.url); }
+    } catch {}
+  };
+  const item = ([i, label, to]) => <a key={to} href={'#/' + to} className={to === (later ? 'watch-later' : 'video-lectures') ? 'on' : ''}><span>{i}</span>{label}</a>;
   return (
-    <Box title="▶️ Video Lectures">
-      <Filters f={f} set={setF} />
-      <button className="chip" onClick={() => setOnlyFav(!onlyFav)}>{onlyFav ? 'Show all' : '❤️ Favourites'}</button>
-      {!cur ? <p className="perk">{all.length ? 'No video matches these filters.' : 'Lectures will be added soon.'}</p> : (
-        <div className="watch">
-          <div>
-            <Player id={ytId(cur.url)} videoKey={cur.url} />
-            <h3>{cur.title}</h3>
-            <p>Class {cur.cls} • {cur.subject} • {cur.chapter}</p>
-            <button className="chip" onClick={() => setDone(toggle(done, cur.url))}>{done.includes(cur.url) ? '✅ Completed' : 'Mark as completed'}</button>
-            <button className="chip" onClick={() => setFav(toggle(fav, cur.url))}>{fav.includes(cur.url) ? '❤️ Saved' : '🤍 Save'}</button>
-            {notes.map(m => <a key={m.file} className="chip" href={m.file} target="_blank" rel="noreferrer">📄 {m.title}</a>)}
+    <div className="vpage">
+      <aside className="side">{SIDE.map(item)}<b>My Learning</b>{MINE.map(item)}</aside>
+      <div className="stack">
+        <img className="banner" src="/images/video-teacher.webp" alt="Video Lectures: chapter-wise video classes by Think Trek Academy" />
+        {!later && (
+          <div className="panel picks">
+            <div><b>🎓 Select Class</b>{CLASSES.map(c => <button key={c} className={+f.cls === c ? 'on' : ''} onClick={() => setF({ cls: String(c), sub: subjectsFor(c).includes(f.sub) ? f.sub : 'English', q: '' })}>Class {c}</button>)}</div>
+            <div><b>📖 Select Subject</b>{subjectsFor(+f.cls || 10).map(s => <button key={s} className={f.sub === s ? 'on' : ''} onClick={() => setF({ cls: f.cls || '10', sub: s, q: '' })}>{ICON[s]} {s}</button>)}</div>
           </div>
-          <div>
-            <b>Progress: {count}/{list.length}</b>
-            <progress value={count} max={list.length} />
-            {list.map(v => <button key={v.url} className={'lesson' + (v === cur ? ' on' : '')} onClick={() => setLast(v.url)}>{done.includes(v.url) ? '✅' : '▶️'} {v.title}<small>{v.chapter}</small></button>)}
+        )}
+        {!cur ? <p className="perk">{later ? 'Videos you save will appear here.' : 'Lectures for this selection will be added soon.'}</p> : (
+          <div className="watch">
+            <div className="panel">
+              <h2>📚 {later ? 'Watch Later' : f.sub ? `${f.sub} – Class ${f.cls}` : 'Search results'}</h2>
+              <small>Completed: {count}/{list.length}</small>
+              <progress value={count} max={list.length} />
+              <div className="lessons">{list.map((v, i) => <button key={v.url} className={'lesson' + (v === cur ? ' on' : '')} onClick={() => setLast(v.url)}><i>{i + 1}</i>{v.title}<span>{done.includes(v.url) ? '✅' : '▶'}</span></button>)}</div>
+            </div>
+            <div className="panel">
+              <Player id={ytId(cur.url)} videoKey={cur.url} />
+              <h3>{cur.title} | Class {cur.cls} {cur.subject}</h3>
+              <button className="chip" onClick={() => setDone(toggle(done, cur.url))}>{done.includes(cur.url) ? '✅ Completed' : 'Mark as completed'}</button>
+              <button className="chip" onClick={() => setFav(toggle(fav, cur.url))}>{fav.includes(cur.url) ? '🕒 Saved' : '🕒 Watch Later'}</button>
+              <button className="chip" onClick={share}>{shared === cur.url ? 'Link copied' : '↗ Share'}</button>
+              <a className="chip notes" href={`#/notes-${cur.cls}-${slug(cur.subject)}`}>📄 Notes (PDF)</a>
+            </div>
           </div>
-        </div>
-      )}
-    </Box>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -125,7 +144,8 @@ export default function Page({ path }) {
   const none = { cls: '', sub: '', q: '' };
   if (route === 'courses') return <Box title="🎓 Courses"><Tiles items={CLASSES.map((c, i) => ['Class ' + c, '#/class-' + c, COLORS[i]])} /></Box>;
   if (route === 'subjects') return <Box title="📚 Subjects"><Tiles items={ALL_SUBJECTS.map((s, i) => [s, '#/' + slug(s), COLORS[i % 7]])} /></Box>;
-  if (route === 'video-lectures') return <Videos key={path} init={none} />;
+  if (route === 'video-lectures') return <Videos key={path} init={{ cls: '10', sub: 'English', q: '' }} />;
+  if (route === 'watch-later') return <Videos key={path} init={none} later />;
   if (route === 'study-materials') return <Library key={path} init={none} title="📄 Study Materials" />;
   if (route === 'notes-pdfs') return <Library key={path} init={none} type="Notes" title="📝 Notes & PDFs" />;
   if (route === 'books-pdfs') return <Library key={path} init={none} type="Book" title="📚 Books & PDFs" />;
