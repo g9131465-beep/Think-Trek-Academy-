@@ -52,6 +52,10 @@ footer{background:linear-gradient(90deg,#3b0764,#6d28d9);color:#fff;text-align:c
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#4c1d95 28%,#6d28d9cc 42%,#6d28d900 62%)}
 .hero .stu{position:absolute;z-index:1;bottom:0;right:15%;height:90%;width:auto;max-width:none;margin:0}
 .copy{position:relative;z-index:2;flex:none;width:46%}h1{font-size:clamp(28px,3vw,46px)}.copy .tag{font-size:15px;margin-top:12px}.copy p{font-size:14px;max-width:340px}.copy .btn{padding:8px 14px;font-size:14px;margin:0 0 6px}.copy .btn+.btn{margin-left:6px}
-@media(min-width:1150px){header{flex-wrap:nowrap;gap:8px;padding:10px 1.5%}header>nav{order:0;width:auto;flex-wrap:nowrap;font-size:12.5px;gap:0}nav>a,nav summary{padding:7px 6px;white-space:nowrap}header form{margin:0}header input{width:140px;font-size:12px}header .btn{padding:8px 12px;font-size:13px;white-space:nowrap}.logo b{font-size:17px;white-space:nowrap}.logo small{font-size:10px;white-space:nowrap}.logo>span{font-size:30px}}
 @media(max-width:1000px){.six{grid-template-columns:repeat(4,1fr)}.hero .stu{right:12%;height:80%}.copy{width:52%}}
 @media(max-width:640px){.six,.four{grid-template-columns:repeat(2,1fr)}.hero{display:block}.copy{width:100%}.hero .school{left:auto;right:0;height:100%}.hero::after{background:linear-gradient(#4c1d95f2 45%,#6d28d933)}.hero .stu{position:relative;display:block;right:0;width:100%;height:auto;margin-top:-10px}}
+@media(min-width:1150px){header{flex-wrap:nowrap;gap:8px;padding:10px 1.5%}header>nav{order:0;width:auto;flex-wrap:nowrap;font-size:12.5px;gap:0}nav>a,nav summary{padding:7px 6px;white-space:nowrap}header form{margin:0}header input{width:140px;font-size:12px}header .btn{padding:8px 12px;font-size:13px;white-space:nowrap}.logo b{font-size:17px;white-space:nowrap}.logo small{font-size:10px;white-space:nowrap}.logo>span{font-size:30px}}
+/* Bigger card text */
+.card b{font-size:22px}.card small{font-size:16px}.row b{font-size:20px}
+@media(max-width:1500px){.two:not(.wide){grid-template-columns:1fr}}
+@media(max-width:640px){.card b{font-size:19px}.card small{font-size:14px}.row b{font-size:16px}.row .ic{width:44px;height:44px}}
