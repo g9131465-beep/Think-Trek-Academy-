@@ -4,6 +4,7 @@ import { WHY } from './why.js';
 import Account from './Account.jsx';
 import Quiz from './Quiz.jsx';
 import Notes from './Notes.jsx';
+import NotesPdfs from './Library.jsx';
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
@@ -165,7 +166,7 @@ export default function Page({ path }) {
   if (route === 'video-lectures') return <Videos key={path} init={{ cls: '10', sub: 'English', q: '' }} />;
   if (route === 'watch-later') return <Videos key={path} init={none} later />;
   if (route === 'study-materials') return <Library key={path} init={none} title="📄 Study Materials" />;
-  if (route === 'notes-pdfs') return <Library key={path} init={none} type="Notes" title="📝 Notes & PDFs" />;
+  if (route === 'notes-pdfs') return <NotesPdfs key="pdfs" />;
   if (route === 'books-pdfs') return <Library key={path} init={none} type="Book" title="📚 Books & PDFs" />;
   if (route === 'search') {
     const init = { ...none, q: decodeURIComponent(query) };
