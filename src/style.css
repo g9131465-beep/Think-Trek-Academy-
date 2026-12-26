@@ -158,3 +158,12 @@ img.sp{border-radius:8px}
 .sheet svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.sheet svg.draw{pointer-events:auto;touch-action:none;cursor:crosshair}
 @media(max-width:800px){.nbgrid,.split,.meta,.nbgrid>.tools{grid-template-columns:1fr}}
 @media print{.side,.banner{display:none!important}.vpage,.nbgrid{display:block}.full{position:static!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* Notebook tools on the left, image editing */
+.nbgrid,.nbgrid>.tools{grid-template-columns:230px minmax(0,1fr)}
+.nbgrid>div>.tools{grid-template-columns:1fr;display:grid;gap:10px}.tools .panel{padding:10px}.tools h2{font-size:16px}.tools .quick .card{min-height:40px;font-size:13px;padding:4px}
+@media(min-width:1500px){.nbgrid{grid-template-columns:250px minmax(0,1fr)}}
+.quick .card .sp{width:34px;height:34px}.sheet svg{overflow:hidden}
+.adjust label{display:inline-flex;align-items:center;gap:6px;margin-right:12px;font-weight:600}
+.editor{text-align:center}.stage{position:relative;display:inline-block;max-width:100%;margin-top:8px}.stage canvas{display:block;max-width:100%;max-height:70vh;touch-action:none;border:2px solid #a855f7}.stage i{position:absolute;border:2px dashed #7c3aed;background:#7c3aed22;pointer-events:none}
+@media(max-width:800px){.nbgrid{grid-template-columns:1fr}}
+.sheet{width:100%;box-sizing:border-box}.nbgrid>section{min-width:0}

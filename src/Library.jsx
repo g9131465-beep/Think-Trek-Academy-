@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MATERIALS, VIDEOS, CLASSES, subjectsFor } from './data.js';
-import { Side } from './Pages.jsx';
+import { Side, Art, ICON } from './Pages.jsx';
 import { read, write } from './Account.jsx';
 import Menu from './Menu.jsx';
 
@@ -24,10 +24,10 @@ export default function Library() {
     <div className="vpage tpage">
       <Side active="notes-pdfs" />
       <div className="stack">
-        <img className="banner" src="/images/notes-banner.webp" alt="Notes and PDFs" />
+        <img className="banner" src="/images/notes-banner2.webp" alt="Notes and PDFs" />
         <div className="panel picks">
           <div><b>🎓 Select Class</b>{CLASSES.map(c => <button key={c} className={c === cls ? 'on' : ''} onClick={() => pick(c, sub)}>Class {c}</button>)}</div>
-          <div><b>📖 Select Subject</b>{subjectsFor(cls).map(s => <button key={s} className={s === sub ? 'on' : ''} onClick={() => pick(cls, s)}>{s}</button>)}</div>
+          <div><b>📖 Select Subject</b>{subjectsFor(cls).map(s => <button key={s} className={s === sub ? 'on' : ''} onClick={() => pick(cls, s)}><Art n={ICON[s]} />{s}</button>)}</div>
         </div>
         <div className="tgrid">
           <section className={'panel' + (full ? ' full' : '')}>
@@ -51,8 +51,8 @@ export default function Library() {
           </section>
           <div className="stack">
             <section className="panel"><h2>⚡ Quick Access</h2><div className="quick">
-              {[['📒 All Notes', 'Notes', 'pink'], ['📕 All PDFs', 'PDF', 'blue'], ['📚 Books', 'Book', 'green']].map(([l, v, c]) => <button key={v} className={'card ' + c} onClick={() => { setView(v); setChapter(''); }}>{l}</button>)}
-              <a className="card yellow" href="#/digital-notebook">📓 My Notebook</a>
+              {[[11, 'All Notes', 'Notes', 'pink'], ['📕', 'All PDFs', 'PDF', 'blue'], [5, 'Books', 'Book', 'green']].map(([n, l, v, c]) => <button key={v} className={'card ' + c} onClick={() => { setView(v); setChapter(''); }}><Art n={n} />{l}</button>)}
+              <a className="card yellow" href="#/digital-notebook"><Art n="notebook" />My Notebook</a>
             </div></section>
             <section className="panel"><h2>🏅 Featured PDFs</h2>
               {!MATERIALS.length && <p>PDFs will appear here.</p>}

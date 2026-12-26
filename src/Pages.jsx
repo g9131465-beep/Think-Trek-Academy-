@@ -69,8 +69,8 @@ function Player({ id, videoKey }) {
 
 const SIDE = [['🏠','Dashboard','student-dashboard'],[10,'Video Lectures','video-lectures'],[11,'Notes & PDFs','notes-pdfs'],[12,'Tests & Quizzes','tests-quizzes'],[13,'AI Teacher','ai-teacher'],[14,'Mind Maps & Flashcards','mind-maps-flashcards'],['notebook','Digital Notebook','digital-notebook'],[16,'Study Planner','study-planner']];
 const MINE = [[1,'My Courses','courses'],['⬇️','Downloads','downloads'],['🕒','Watch Later','watch-later'],['📊','Progress','progress']];
-const ICON = { Hindi: 4, English: 5, Maths: 6, Science: 7, 'Social Science': 8, Drawing: 9, Sanskrit: '🕉️', Physics: '⚛️', Chemistry: '⚗️', Biology: '🧬' };
-const Art = ({ n }) => typeof n === 'number' ? <i className="sp" style={{ backgroundPositionX: (n / 16) * 100 + '%' }} />
+export const ICON = { Hindi: 4, English: 5, Maths: 6, Science: 7, 'Social Science': 8, Drawing: 9, Sanskrit: '🕉️', Physics: '⚛️', Chemistry: '⚗️', Biology: '🧬' };
+export const Art = ({ n }) => typeof n === 'number' ? <i className="sp" style={{ backgroundPositionX: (n / 16) * 100 + '%' }} />
   : n === 'notebook' ? <img className="sp" src="/images/notebook.webp" alt="" /> : <i className="sp tile">{n}</i>;
 
 export function Side({ active }) {
