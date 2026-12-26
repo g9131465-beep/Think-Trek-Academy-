@@ -66,11 +66,16 @@ function Player({ id, videoKey }) {
   return <div className="player" ref={box} />;
 }
 
-const SIDE = [['🏠','Dashboard','student-dashboard'],[10,'Video Lectures','video-lectures'],[11,'Notes & PDFs','notes-pdfs'],[12,'Practice Tests','practice-tests'],[13,'AI Teacher','ai-teacher'],[14,'Mind Maps & Flashcards','mind-maps-flashcards'],['notebook','Digital Notebook','digital-notebook'],[16,'Study Planner','study-planner']];
+const SIDE = [['🏠','Dashboard','student-dashboard'],[10,'Video Lectures','video-lectures'],[11,'Notes & PDFs','notes-pdfs'],[12,'Tests & Quizzes','tests-quizzes'],[13,'AI Teacher','ai-teacher'],[14,'Mind Maps & Flashcards','mind-maps-flashcards'],['notebook','Digital Notebook','digital-notebook'],[16,'Study Planner','study-planner']];
 const MINE = [[1,'My Courses','courses'],['⬇️','Downloads','downloads'],['🕒','Watch Later','watch-later'],['📊','Progress','progress']];
 const ICON = { Hindi: 4, English: 5, Maths: 6, Science: 7, 'Social Science': 8, Drawing: 9, Sanskrit: '🕉️', Physics: '⚛️', Chemistry: '⚗️', Biology: '🧬' };
 const Art = ({ n }) => typeof n === 'number' ? <i className="sp" style={{ backgroundPositionX: (n / 16) * 100 + '%' }} />
   : n === 'notebook' ? <img className="sp" src="/images/notebook.webp" alt="" /> : <i className="sp tile">{n}</i>;
+
+export function Side({ active }) {
+  const item = ([i, label, to]) => <a key={to} href={'#/' + to} className={to === active ? 'on' : ''}><Art n={i} />{label}</a>;
+  return <aside className="side">{SIDE.map(item)}<b>My Learning</b>{MINE.map(item)}</aside>;
+}
 
 function Videos({ init, later }) {
   const [f, setF] = useState(init);
@@ -88,10 +93,9 @@ function Videos({ init, later }) {
       else { await navigator.clipboard.writeText(cur.url); setShared(cur.url); }
     } catch {}
   };
-  const item = ([i, label, to]) => <a key={to} href={'#/' + to} className={to === (later ? 'watch-later' : 'video-lectures') ? 'on' : ''}><Art n={i} />{label}</a>;
   return (
     <div className="vpage">
-      <aside className="side">{SIDE.map(item)}<b>My Learning</b>{MINE.map(item)}</aside>
+      <Side active={later ? 'watch-later' : 'video-lectures'} />
       <div className="stack">
         <img className="banner" src="/images/video-teacher.webp" alt="Video Lectures: chapter-wise video classes by Think Trek Academy" />
         {!later && (

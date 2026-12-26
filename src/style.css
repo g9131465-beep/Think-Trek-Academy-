@@ -130,3 +130,16 @@ img.sp{border-radius:8px}
 .paper{background:#fff;border-radius:16px;padding:16px;margin-top:10px;overflow-wrap:anywhere}.paper ul,.paper ol{padding-left:24px}
 @media(max-width:800px){.notebook{grid-template-columns:1fr}}
 @media print{header,footer,.noprint{display:none!important}body{background:#fff}.notebook{display:block}.panel{box-shadow:none;background:#fff;padding:0}}
+/* Tests page */
+.vpage.tpage .banner{margin-bottom:0}.tgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.subjects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.type{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border:2px solid #fff;border-radius:18px;padding:10px 6px;background:var(--bg);color:#1e1b4b;font-family:Hind,sans-serif;box-shadow:0 5px 14px #4c1d9526;cursor:pointer}
+.type>i:not(.sp){width:72px;height:72px;background:url(/images/test-icons.webp) 0 0/400% 100% no-repeat}.type b{font-size:17px;line-height:1.15}.type small{display:block;font-size:13px}
+.type u{text-decoration:none;width:26px;height:26px;line-height:26px;border-radius:50%;background:#6d28d9;color:#fff;margin-left:auto}
+.type.row{flex-direction:row;text-align:left;gap:8px}.type .sp{width:52px;height:52px}
+.thead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.donut{width:130px;height:130px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#22c55e calc(var(--p)*1%),#dcfce7 0)}.donut>div{width:100px;height:100px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.donut b{font-size:28px}
+.stat{display:flex;justify-content:space-between;border-bottom:1px solid #ede9fe;padding:5px 0}
+.recent{display:flex!important;justify-content:space-between;align-items:center;gap:6px}.recent small{display:block}.recent i{font-style:normal;background:#dcfce7;border-radius:10px;padding:3px 8px}
+@media(max-width:1150px){.tgrid{grid-template-columns:1fr}}
+@media(max-width:640px){.types,.subjects{grid-template-columns:repeat(2,minmax(0,1fr))}}

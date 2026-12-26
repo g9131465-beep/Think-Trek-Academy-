@@ -1,20 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { QUESTIONS } from './quiz-data.js';
 import { read, write } from './Account.jsx';
+import { Side } from './Pages.jsx';
+import { subjectsFor } from './data.js';
 
 const SECONDS = 60; // per question
-const TYPES = ['Chapter', 'Subject', 'Mock Test', 'PYQ'];
+// [key, title, hint, colour]; the first four match the icons in test-icons.webp
+const TYPES = [['chapter', 'Chapter-wise Test', 'Test your chapter learning', 'pink'], ['quick', 'Quick Quiz', '5–10 min practice', 'blue'], ['unit', 'Unit Test', 'Multiple chapters together', 'orange'], ['mock', 'Full Mock Test', 'All subjects together', 'green']];
+const SUBJECTS = [[4, 'Hindi', 'pink'], [5, 'English', 'blue'], [6, 'Maths', 'violet'], [7, 'Science', 'green'], [8, 'Social Science', 'orange'], [9, 'Drawing', 'pink']];
 
-function makeTests(type) {
+function makeTests(type, cls, sub) {
   const groups = {};
-  QUESTIONS.filter(q => type !== 'PYQ' || q.pyq).forEach(q => {
-    const name = type === 'Chapter' ? `Class ${q.cls} ${q.subject}: ${q.chapter}`
-      : type === 'Subject' ? `Class ${q.cls} ${q.subject} quiz`
-      : type === 'Mock Test' ? `Class ${q.cls} mock test`
-      : `Class ${q.cls} ${q.subject} PYQ ${q.pyq}`;
-    (groups[name] ||= { name, cls: q.cls, list: [] }).list.push(q);
+  QUESTIONS.filter(q => q.cls === cls && (!sub || q.subject === sub) && (type !== 'pyq' || q.pyq)).forEach(q => {
+    const name = type === 'chapter' ? `${q.subject}: ${q.chapter}`
+      : type === 'quick' ? `${q.subject} quick quiz`
+      : type === 'unit' ? `${q.subject} unit test`
+      : type === 'mock' ? `Class ${cls} mock test`
+      : `${q.subject} PYQ ${q.pyq}`;
+    (groups[name] ||= { name: `Class ${cls} ${name}`, list: [] }).list.push(q);
   });
-  return Object.values(groups);
+  return Object.values(groups).map(t => (type === 'quick' ? { ...t, list: t.list.slice(0, 10) } : t));
 }
 
 function Attempt({ test, finish }) {
@@ -64,8 +69,9 @@ function Result({ record, back }) {
 }
 
 export default function Quiz() {
-  const [type, setType] = useState('Chapter');
-  const [cls, setCls] = useState('');
+  const [cls, setCls] = useState(10);
+  const [pick, setPick] = useState(null); // { type, sub }
+  const [all, setAll] = useState(false);
   const [test, setTest] = useState(null);
   const [record, setRecord] = useState(null);
   const [, refresh] = useState(0);
@@ -76,32 +82,59 @@ export default function Quiz() {
   const history = read('quizHistory', []);
   const finish = ans => {
     const r = { at: Date.now(), name: test.name, total: test.list.length, ids: test.list.map(q => q.id), ans, score: test.list.filter(q => ans[q.id] === q.answer).length };
-    write('quizHistory', [r, ...read('quizHistory', [])].slice(0, 100));
+    write('quizHistory', [r, ...history].slice(0, 100));
     setTest(null); setRecord(r); scrollTo(0, 0);
   };
   if (test) return <Attempt test={test} finish={finish} />;
   if (record) return <Result record={record} back={() => setRecord(null)} />;
-  const tests = makeTests(type).filter(t => !cls || t.cls === +cls);
-  const pct = list => Math.round((100 * list.reduce((s, r) => s + r.score, 0)) / list.reduce((s, r) => s + r.total, 0));
-  const names = [...new Set(history.map(r => r.name))];
+
+  const sum = f => history.reduce((s, r) => s + f(r), 0);
+  const percent = history.map(r => Math.round((100 * r.score) / r.total));
+  const average = history.length ? Math.round(percent.reduce((a, b) => a + b, 0) / history.length) : 0;
+  const overall = history.length ? Math.round((100 * sum(r => r.score)) / sum(r => r.total)) : 0;
+  const answered = sum(r => Object.keys(r.ans).length);
+  const stats = [['✅', 'Tests Attempted', history.length], ['🏆', 'Average Score', average + '%'], ['📈', 'Best Score', Math.max(0, ...percent) + '%'], ['🎯', 'Accuracy', (answered ? Math.round((100 * sum(r => r.score)) / answered) : 0) + '%']];
+  const tests = pick && makeTests(pick.type, cls, pick.sub);
+  const choose = next => { setPick(next); setTimeout(() => document.getElementById('test-list')?.scrollIntoView({ behavior: 'smooth' }), 50); };
+
   return (
-    <div className="stack">
-      <section className="welcome"><h2>🏆 Tests & Quizzes</h2><p>Timed tests with instant score and explanations.</p></section>
-      <section className="panel">
-        {TYPES.map(t => <button key={t} className={'chip' + (t === type ? ' sel' : '')} onClick={() => setType(t)}>{t}</button>)}
-        <div className="filters"><select value={cls} onChange={e => setCls(e.target.value)}><option value="">All classes</option>{[9, 10, 11, 12].map(c => <option key={c} value={c}>Class {c}</option>)}</select></div>
-        {!tests.length && <p className="perk">Questions will be added soon.</p>}
-        {tests.map(t => <div className="perk" key={t.name}><b>{t.name}</b><p>{t.list.length} questions • {t.list.length} minutes</p><button className="btn purple" onClick={() => setTest(t)}>Start test</button></div>)}
-      </section>
-      <section className="panel">
-        <h2>📊 My performance</h2>
-        {!history.length ? <p>No test attempted yet.</p> : <>
-          <p>Attempts: {history.length} • Average: {pct(history)}% • Best: {Math.max(...history.map(r => Math.round((100 * r.score) / r.total)))}%</p>
-          {names.map(n => { const p = pct(history.filter(r => r.name === n)); return <div key={n}>{n}: {p}%<progress value={p} max="100" /></div>; })}
-          <h3>Quiz history</h3>
-          {history.map(r => <button key={r.at} className="lesson" onClick={() => setRecord(r)}>{r.name} — {r.score}/{r.total}<small>{new Date(r.at).toLocaleString('en-IN')}</small></button>)}
-        </>}
-      </section>
+    <div className="vpage tpage">
+      <Side active="tests-quizzes" />
+      <div className="stack">
+        <img className="banner" src="/images/test-banner.webp" alt="Tests & Quizzes: practice, assess, improve" />
+        <div className="tgrid">
+          <div className="stack">
+            <section className="panel">
+              <h2>🎯 Choose Test Type</h2>
+              <div className="types">{TYPES.map(([key, title, hint, c], i) => <button key={key} className={'type ' + c} onClick={() => choose({ type: key })}><i style={{ backgroundPositionX: (i / 3) * 100 + '%' }} /><b>{title}</b><small>{hint}</small><u>➜</u></button>)}</div>
+              <button className="chip" onClick={() => choose({ type: 'pyq' })}>📜 Previous Year Questions</button>
+            </section>
+            {tests && (
+              <section className="panel" id="test-list">
+                <h2>📝 {pick.sub || TYPES.find(t => t[0] === pick.type)?.[1] || 'Previous Year Questions'} – Class {cls}</h2>
+                {!tests.length && <p className="perk">Questions will be added soon.</p>}
+                {tests.map(t => <div className="perk" key={t.name}><b>{t.name}</b><p>{t.list.length} questions • {t.list.length} minutes</p><button className="btn purple" onClick={() => setTest(t)}>Start test</button></div>)}
+              </section>
+            )}
+            <section className="panel">
+              <div className="thead"><h2>📚 Subject-wise Tests – Class {cls}</h2><select value={cls} onChange={e => { setCls(+e.target.value); setPick(null); }}>{[9, 10, 11, 12].map(c => <option key={c} value={c}>Class {c}</option>)}</select></div>
+              <div className="subjects">{SUBJECTS.filter(s => subjectsFor(cls).includes(s[1])).map(([icon, name, c]) => { const n = makeTests('chapter', cls, name).length; return <button key={name} className={'type row ' + c} onClick={() => choose({ type: 'chapter', sub: name })}><i className="sp" style={{ backgroundPositionX: (icon / 16) * 100 + '%' }} /><span><b>{name}</b><small>{n} {n === 1 ? 'Test' : 'Tests'}</small></span><u>➜</u></button>; })}</div>
+            </section>
+          </div>
+          <div className="stack">
+            <section className="panel">
+              <h2>📊 My Test Performance</h2>
+              <div className="donut" style={{ '--p': overall }}><div><b>{overall}%</b><small>Overall Score</small></div></div>
+              {stats.map(([i, label, v]) => <p className="stat" key={label}><span>{i} {label}</span><b>{v}</b></p>)}
+            </section>
+            <section className="panel">
+              <div className="thead"><h2>🕒 Recent Tests</h2>{history.length > 3 && <button className="chip" onClick={() => setAll(!all)}>{all ? 'Show less' : 'View All →'}</button>}</div>
+              {!history.length && <p>No test attempted yet.</p>}
+              {history.slice(0, all ? 100 : 3).map(r => <button key={r.at} className="lesson recent" onClick={() => setRecord(r)}><span>📋 {r.name}<small>{r.total} Q • {new Date(r.at).toLocaleDateString('en-IN')}</small></span><i>{r.score}/{r.total}</i></button>)}
+            </section>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
