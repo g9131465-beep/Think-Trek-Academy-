@@ -3,6 +3,7 @@ import { VIDEOS, MATERIALS, CLASSES, ALL_SUBJECTS, subjectsFor } from './data.js
 import { WHY } from './why.js';
 import Account from './Account.jsx';
 import Quiz from './Quiz.jsx';
+import Notes from './Notes.jsx';
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
@@ -154,6 +155,7 @@ export default function Page({ path }) {
   const none = { cls: '', sub: '', q: '' };
   if (['login', 'student-dashboard', 'my-profile'].includes(route)) return <Account key={route} route={route} />;
   if (route === 'tests-quizzes' || route === 'practice-tests') return <Quiz key={route} />;
+  if (route === 'digital-notebook' || route === 'my-notes') return <Notes key="notes" />;
   if (route === 'courses') return <Box title="🎓 Courses"><Tiles items={CLASSES.map((c, i) => ['Class ' + c, '#/class-' + c, COLORS[i]])} /></Box>;
   if (route === 'subjects') return <Box title="📚 Subjects"><Tiles items={ALL_SUBJECTS.map((s, i) => [s, '#/' + slug(s), COLORS[i % 7]])} /></Box>;
   if (route === 'video-lectures') return <Videos key={path} init={{ cls: '10', sub: 'English', q: '' }} />;

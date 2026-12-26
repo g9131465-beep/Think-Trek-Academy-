@@ -5,7 +5,7 @@ import { VIDEOS } from './data.js';
 
 export const db = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce' } }) : null;
 
-const KEYS = ['done', 'favVideos', 'lastVideo', 'bookmarks', 'goals', 'days', 'quizHistory'];
+const KEYS = ['done', 'favVideos', 'lastVideo', 'bookmarks', 'goals', 'days', 'quizHistory', 'notes'];
 export const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 export const write = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); dispatchEvent(new Event('store')); };
 let userId = null, timer;
@@ -20,11 +20,18 @@ async function load(id) {
   write('days', [...new Set([...read('days', []), today])].slice(-400));
   dispatchEvent(new Event('loaded'));
 }
+// save now; used after a pause, when the tab is hidden and before logout
+export const ready = () => userId !== null;
+function push() {
+  clearTimeout(timer); timer = null;
+  return db.from('user_data').upsert({ user_id: userId, data: Object.fromEntries(KEYS.map(k => [k, read(k, undefined)])), updated_at: new Date().toISOString() }).then(() => {});
+}
 addEventListener('store', () => {
   if (!userId) return;
   clearTimeout(timer);
-  timer = setTimeout(() => db.from('user_data').upsert({ user_id: userId, data: Object.fromEntries(KEYS.map(k => [k, read(k, undefined)])), updated_at: new Date().toISOString() }).then(() => {}), 800);
+  timer = setTimeout(push, 800);
 });
+document.addEventListener('visibilitychange', () => { if (document.hidden && timer && userId) push(); });
 
 export function useUser() {
   const [user, setUser] = useState(undefined);
@@ -40,6 +47,7 @@ export function useUser() {
 }
 
 async function logout() {
+  if (timer) await push();
   await db.auth.signOut();
   userId = null;
   KEYS.forEach(k => localStorage.removeItem(k));
@@ -132,7 +140,7 @@ function Dashboard({ user }) {
       <section className="welcome"><h2>Welcome, {user.user_metadata.name || 'Student'}! 👋</h2><p>Class {cls} • UP Board</p><a className="btn gold" href="#/my-profile">My Profile</a></section>
       <div className="stats">{stats.map(([i, n, t]) => <div key={t}><span>{i}</span><p><b>{n}</b>{t}</p></div>)}</div>
       <Box title="▶️ Continue watching">{last ? <a className="chip" href="#/video-lectures">{last.title} →</a> : <p>No lecture watched yet.</p>}
-        <p><a className="chip" href={'#/class-' + cls}>My Class {cls} subjects</a><a className="chip" href="#/tests-quizzes">Tests & results</a><a className="chip" href="#/study-together">Study rooms</a><a className="chip" href="#/watch-later">Watch Later</a></p></Box>
+        <p><a className="chip" href={'#/class-' + cls}>My Class {cls} subjects</a><a className="chip" href="#/digital-notebook">My Notes</a><a className="chip" href="#/tests-quizzes">Tests & results</a><a className="chip" href="#/study-together">Study rooms</a><a className="chip" href="#/watch-later">Watch Later</a></p></Box>
       <Box title="🎯 My study goals">
         {goals.map((g, i) => <p className="perk" key={i}>{g} <button className="chip" onClick={() => write('goals', goals.filter((_, j) => j !== i))}>Done</button></p>)}
         <form onSubmit={addGoal}><input name="goal" placeholder="Add a goal" maxLength="120" /><button className="btn purple">Add</button></form>
