@@ -5,9 +5,9 @@ import { VIDEOS } from './data.js';
 
 export const db = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce' } }) : null;
 
-const KEYS = ['done', 'favVideos', 'lastVideo', 'bookmarks', 'goals', 'days'];
-const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const write = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); dispatchEvent(new Event('store')); };
+const KEYS = ['done', 'favVideos', 'lastVideo', 'bookmarks', 'goals', 'days', 'quizHistory'];
+export const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+export const write = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); dispatchEvent(new Event('store')); };
 let userId = null, timer;
 
 // local data <-> the signed-in student's row
@@ -126,13 +126,13 @@ function Dashboard({ user }) {
   const last = VIDEOS.find(v => v.url === read('lastVideo', ''));
   const cls = user.user_metadata.cls || 10;
   const addGoal = e => { e.preventDefault(); const g = e.target.goal.value.trim(); if (g) write('goals', [...goals, g]); e.target.reset(); };
-  const stats = [['🔥', streak(read('days', [])), 'day streak'], ['✅', done.length, 'completed'], ['🕒', fav.length, 'watch later'], ['🔖', read('bookmarks', []).length, 'saved PDFs']];
+  const stats = [['🔥', streak(read('days', [])), 'day streak'], ['✅', done.length, 'completed'], ['🕒', fav.length, 'watch later'], ['🔖', read('bookmarks', []).length, 'saved PDFs'], ['🏆', read('quizHistory', []).length, 'tests taken']];
   return (
     <div className="stack">
       <section className="welcome"><h2>Welcome, {user.user_metadata.name || 'Student'}! 👋</h2><p>Class {cls} • UP Board</p><a className="btn gold" href="#/my-profile">My Profile</a></section>
       <div className="stats">{stats.map(([i, n, t]) => <div key={t}><span>{i}</span><p><b>{n}</b>{t}</p></div>)}</div>
       <Box title="▶️ Continue watching">{last ? <a className="chip" href="#/video-lectures">{last.title} →</a> : <p>No lecture watched yet.</p>}
-        <p><a className="chip" href={'#/class-' + cls}>My Class {cls} subjects</a><a className="chip" href="#/study-together">Study rooms</a><a className="chip" href="#/watch-later">Watch Later</a></p></Box>
+        <p><a className="chip" href={'#/class-' + cls}>My Class {cls} subjects</a><a className="chip" href="#/tests-quizzes">Tests & results</a><a className="chip" href="#/study-together">Study rooms</a><a className="chip" href="#/watch-later">Watch Later</a></p></Box>
       <Box title="🎯 My study goals">
         {goals.map((g, i) => <p className="perk" key={i}>{g} <button className="chip" onClick={() => write('goals', goals.filter((_, j) => j !== i))}>Done</button></p>)}
         <form onSubmit={addGoal}><input name="goal" placeholder="Add a goal" maxLength="120" /><button className="btn purple">Add</button></form>

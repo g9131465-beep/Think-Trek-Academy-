@@ -121,3 +121,6 @@ img.sp{border-radius:8px}
 /* Login and dashboard */
 .auth{width:100%;max-width:720px;margin:0 auto}.auth form{display:grid;gap:10px;margin-bottom:8px}.auth input,.auth select{width:100%;border:2px solid #d8b4fe;border-radius:30px;padding:11px 16px;font:inherit;background:#fff;color:#2e1065}.auth .btn{border:0;cursor:pointer;font-size:16px}
 .welcome{background:linear-gradient(120deg,#4c1d95,#9333ea,#ec4899);color:#fff;border-radius:22px;padding:20px}.welcome h2{font-size:28px;margin:0}
+/* Tests */
+.option{display:block;width:100%;text-align:left;border:2px solid #d8b4fe;background:#fff;color:#2e1065;border-radius:16px;padding:12px 16px;margin:8px 0;font:600 16px Hind,sans-serif}.option.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.timer{font-weight:600;color:#be185d}.chip.sel{background:#6d28d9;color:#fff}.chip:disabled{opacity:.4}
