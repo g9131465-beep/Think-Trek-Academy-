@@ -173,3 +173,5 @@ img.sp{border-radius:8px}
 /* Study rooms */
 .bigtime{font:800 44px 'Baloo 2';text-align:center;color:#6d28d9}.chat{max-height:420px;overflow:auto}.ask input{flex:1;min-width:0;border:2px solid #d8b4fe;border-radius:30px;padding:10px 14px;font:inherit}.msg p{margin:0}.msg .chip{font-size:11px;padding:2px 8px}label.perk{display:block}
 .stack{grid-template-columns:minmax(0,1fr)}.vpage>.stack,.tgrid>*{min-width:0}label.perk input{width:auto;margin-right:8px}
+/* Admin and announcements */
+.notice{margin:10px 2% 0;padding:10px 16px;border-radius:16px;background:linear-gradient(90deg,#fef3c7,#fbcfe8);font-weight:600}.auth label{display:grid;font-weight:600}

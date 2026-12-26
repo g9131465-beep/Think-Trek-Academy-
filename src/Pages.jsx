@@ -6,6 +6,7 @@ import Quiz from './Quiz.jsx';
 import Notes from './Notes.jsx';
 import NotesPdfs from './Library.jsx';
 import Rooms from './Rooms.jsx';
+import Admin from './Admin.jsx';
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
@@ -164,6 +165,7 @@ export default function Page({ path }) {
   if (route === 'digital-notebook' || route === 'my-notes') return <Notes key="notes" />;
   if (route === 'study-together') return <Rooms key="rooms" />;
   if (route.startsWith('study-room-')) return <Rooms key={route} id={route.slice(11)} />;
+  if (route === 'admin') return <Admin key="admin" />;
   if (route === 'courses') return <Box title="🎓 Courses"><Tiles items={CLASSES.map((c, i) => ['Class ' + c, '#/class-' + c, COLORS[i]])} /></Box>;
   if (route === 'subjects') return <Box title="📚 Subjects"><Tiles items={ALL_SUBJECTS.map((s, i) => [s, '#/' + slug(s), COLORS[i % 7]])} /></Box>;
   if (route === 'video-lectures') return <Videos key={path} init={{ cls: '10', sub: 'English', q: '' }} />;

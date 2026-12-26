@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 import Page from './Pages.jsx';
+import { ANNOUNCEMENTS } from './content.js';
 import { useUser } from './Account.jsx';
 import { WHY } from './why.js';
 
@@ -83,7 +84,7 @@ export default function App() {
   const page = hash.replace('#/', '');
   return (<>
     <Header />
-    {page ? (Page({ path: page }) !== null ? <main><Page key={page} path={page} /></main> : <main><Panel title="🚧 Coming soon"><p className="perk">The “{decodeURIComponent(page).replace('search?', 'search: ').replace(/-/g, ' ')}” page is not built yet. It will be added in a later phase.</p><a className="btn purple" href="#/">← Back to Home</a></Panel></main>) : <Home />}
+    {page ? (Page({ path: page }) !== null ? <main><Page key={page} path={page} /></main> : <main><Panel title="🚧 Coming soon"><p className="perk">The “{decodeURIComponent(page).replace('search?', 'search: ').replace(/-/g, ' ')}” page is not built yet. It will be added in a later phase.</p><a className="btn purple" href="#/">← Back to Home</a></Panel></main>) : <>{ANNOUNCEMENTS.length > 0 && <div className="notice">{ANNOUNCEMENTS.slice(-3).map(a => <p key={a.id}>📢 {a.text}</p>)}</div>}<Home /></>}
     <footer><b>🎓 Think Trek Academy</b><div>{['Courses','Study Materials','Books & PDFs','Tests & Quizzes','About Us','Contact Us'].map(n => <a key={n} href={to(n)}>{n}</a>)}</div><small>© 2026 Think Trek Academy</small></footer>
   </>);
 }
