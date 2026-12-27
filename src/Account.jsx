@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { VIDEOS } from './data.js';
+import ProfilePicker, { Avatar } from './Profile.jsx';
 
 export const db = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce' } }) : null;
 
@@ -104,6 +105,7 @@ function Profile({ user }) {
   const f = useSubmit({ ok: 'Saved.', run: ({ name, cls, password }) => db.auth.updateUser({ data: { name, cls }, ...(password && { password }) }) });
   return (
     <Box title="🧑‍🎓 My Profile">
+      <ProfilePicker user={user} />
       <p>{user.email}</p>
       <form onSubmit={f.submit}>
         <input name="name" defaultValue={user.user_metadata.name} required maxLength="80" />
@@ -137,7 +139,7 @@ function Dashboard({ user }) {
   const stats = [['🔥', streak(read('days', [])), 'day streak'], ['✅', done.length, 'completed'], ['🕒', fav.length, 'watch later'], ['🔖', read('bookmarks', []).length, 'saved PDFs'], ['🏆', read('quizHistory', []).length, 'tests taken']];
   return (
     <div className="stack">
-      <section className="welcome"><h2>Welcome, {user.user_metadata.name || 'Student'}! 👋</h2><p>Class {cls} • UP Board</p><a className="btn gold" href="#/my-profile">My Profile</a></section>
+      <section className="welcome"><Avatar n={user.user_metadata.avatar} size={84} /><h2>Welcome, {user.user_metadata.nick || 'Student'}! 👋</h2><p>Class {cls} • UP Board</p><a className="btn gold" href="#/my-profile">My Profile</a></section>
       <div className="stats">{stats.map(([i, n, t]) => <div key={t}><span>{i}</span><p><b>{n}</b>{t}</p></div>)}</div>
       <Box title="▶️ Continue watching">{last ? <a className="chip" href="#/video-lectures">{last.title} →</a> : <p>No lecture watched yet.</p>}
         <p><a className="chip" href={'#/class-' + cls}>My Class {cls} subjects</a><a className="chip" href="#/digital-notebook">My Notes</a><a className="chip" href="#/tests-quizzes">Tests & results</a><a className="chip" href="#/study-together">Study rooms</a><a className="chip" href="#/watch-later">Watch Later</a></p></Box>

@@ -3,13 +3,13 @@ import React, { useEffect, useState } from 'react';
 import Page from './Pages.jsx';
 import { ANNOUNCEMENTS } from './content.js';
 import { useUser } from './Account.jsx';
+import ProfilePicker, { Avatar, needsProfile } from './Profile.jsx';
 import { WHY } from './why.js';
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const to = name => '#/' + slug(name);
 const Ic = ({ n }) => <i className="ic" style={{ backgroundPositionX: (n / 16) * 100 + '%' }} />;
 
-const NAV = [['🏠','Home'],['📘','Courses'],['▶️','Video Lectures'],['📄','Study Materials'],['🏆','Tests & Quizzes'],['🤖','AI Teacher'],['ℹ️','About Us'],['📞','Contact']];
 const CLASSES = [['Class 9',0,'violet'],['Class 10',1,'blue'],['Class 11',2,'green'],['Class 12',3,'yellow']];
 const SUBJECTS = [[4,'हिंदी','Hindi','pink'],[5,'English','','blue'],[6,'गणित','Maths','violet'],[7,'विज्ञान','Science','green'],[8,'सामाजिक विज्ञान','Social Science','yellow'],['🕉️','संस्कृत','Sanskrit','orange'],[9,'Drawing','','pink']];
 const FEATURES = [[10,'Video Lectures','Chapter-wise lessons','pink'],[11,'Notes & PDFs','Handwritten & digital','blue'],[12,'Practice Tests','Chapter & full test','green'],[13,'AI Teacher','Ask any doubt','violet'],[14,'Mind Maps & Flashcards','Visual learning','orange'],['notebook','Digital Notebook','Write & save notes','yellow'],[16,'Study Planner','Plan & track','cyan'],['together','Study Together','Study with friends','pink']];
@@ -25,19 +25,27 @@ const FAQ = [['Who is this platform for?','UP Board students of Class 9 to 12.']
 
 const Panel = ({ title, id, children }) => <section className="panel" id={id}><h2>{title}</h2>{children}</section>;
 
+// [label, position in nav-icons.webp]
+const NAV = [['Home', 0], ['Courses', 1], ['Video Lectures', 2], ['Study Materials', 3], ['Tests & Quizzes', 4], ['AI Teacher', 5]];
+const NavIcon = ({ n }) => <i className="nicon" style={{ backgroundPositionX: n * 20 + '%' }} />;
+
 function Header() {
   const [q, setQ] = useState('');
   const user = useUser();
   const search = e => { e.preventDefault(); if (q.trim()) location.hash = '#/search?' + encodeURIComponent(q.trim()); };
+  const page = location.hash.replace('#/', '');
+  const meta = user?.user_metadata;
   return (
     <header>
-      <a className="logo" href="#/"><span>🎓</span><div><b>Think Trek Academy</b><small>Learn • Practice • Revise • Achieve</small></div></a>
-      <nav>{NAV.map(([i, n]) => n === 'Courses'
-        ? <details key={n}><summary>{i} Courses ▾</summary><div>{CLASSES.map(c => <a key={c[0]} href={to(c[0])}>{c[0]}</a>)}<a href="#/courses">All courses</a></div></details>
-        : <a key={n} className={(location.hash.replace('#/', '') === (n === 'Home' ? '' : slug(n))) ? 'on' : ''} href={n === 'Home' ? '#/' : to(n === 'Contact' ? 'Contact Us' : n)}>{i} {n}</a>)}
+      <a className="logo" href="#/"><img src="/images/logo.webp" alt="ThinkTrek Academy – Learn, Practice, Revise, Achieve" /></a>
+      <nav>{NAV.map(([n, i]) => n === 'Courses'
+        ? <details key={n}><summary><NavIcon n={i} />Courses ▾</summary><div>{CLASSES.map(c => <a key={c[0]} href={to(c[0])}>{c[0]}</a>)}<a href="#/courses">All courses</a></div></details>
+        : <a key={n} className={page === (n === 'Home' ? '' : slug(n)) ? 'on' : ''} href={n === 'Home' ? '#/' : to(n)}><NavIcon n={i} />{n}</a>)}
       </nav>
       <form onSubmit={search}><input value={q} onChange={e => setQ(e.target.value)} placeholder="🔍 Search chapters, topics..." aria-label="Search" /></form>
-      <a className="btn purple" href={user ? '#/student-dashboard' : '#/login'}>👤 {user ? 'My Dashboard' : 'Login / Sign Up'}</a>
+      {user ? <a className="me" href="#/student-dashboard" title="My Dashboard"><Avatar n={meta.avatar} size={44} /><b>{meta.nick || 'My Profile'}</b></a>
+        : <a className="btn purple" href="#/login">👤 Login / Sign Up</a>}
+      {needsProfile(user) && !location.search.includes('reset') && <div className="welcome-box"><section className="panel auth"><h2>👋 Welcome! Make your profile</h2><ProfilePicker user={user} /></section></div>}
     </header>
   );
 }
@@ -85,6 +93,6 @@ export default function App() {
   return (<>
     <Header />
     {page ? (Page({ path: page }) !== null ? <main><Page key={page} path={page} /></main> : <main><Panel title="🚧 Coming soon"><p className="perk">The “{decodeURIComponent(page).replace('search?', 'search: ').replace(/-/g, ' ')}” page is not built yet. It will be added in a later phase.</p><a className="btn purple" href="#/">← Back to Home</a></Panel></main>) : <>{ANNOUNCEMENTS.length > 0 && <div className="notice">{ANNOUNCEMENTS.slice(-3).map(a => <p key={a.id}>📢 {a.text}</p>)}</div>}<Home /></>}
-    <footer><b>🎓 Think Trek Academy</b><div>{['Courses','Study Materials','Books & PDFs','Tests & Quizzes','About Us','Contact Us','Privacy'].map(n => <a key={n} href={to(n)}>{n}</a>)}</div><small>© 2026 Think Trek Academy</small></footer>
+    <footer><img className="flogo" src="/images/logo.webp" alt="ThinkTrek Academy" /><div>{['Courses','Study Materials','Books & PDFs','Tests & Quizzes','About Us','Contact Us','Privacy'].map(n => <a key={n} href={to(n)}>{n}</a>)}</div><small>© 2026 ThinkTrek Academy</small></footer>
   </>);
 }

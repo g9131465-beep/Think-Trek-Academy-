@@ -204,3 +204,12 @@ img.sp{border-radius:8px}
 .agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.chart{width:100%}.chart text{font-size:10px;fill:#4c1d95}.quick.three{grid-template-columns:repeat(3,1fr)}.quick .card span{font-size:28px}.quick .card b{font-size:24px}
 @media(max-width:1200px){.agrid{grid-template-columns:1fr 1fr}}
 @media(max-width:800px){.admin,.agrid{grid-template-columns:1fr}}
+/* Logo, 3D menu and profile */
+.logo img{height:74px;width:auto;display:block}.flogo{height:80px;background:#fff;border-radius:18px;padding:4px 10px}
+.nicon{display:block;width:44px;height:44px;border-radius:24%;background:url(/images/nav-icons.webp) 0 0/600% 100% no-repeat}
+header>nav>a,header nav summary{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 7px;font-size:12px}
+.pfp{display:inline-block;flex:none;border-radius:50%;background:url(/images/avatars.webp) 0 0/800% 100% no-repeat;box-shadow:0 3px 10px #0003;vertical-align:middle}
+.me{display:flex;align-items:center;gap:8px;background:#ede9fe;border-radius:40px;padding:4px 14px 4px 4px}
+.welcome-box{position:fixed;inset:0;z-index:100;background:#2e1065d9;overflow:auto;padding:16px;color:#2e1065}.welcome-box .panel{background:#fff;max-width:420px}
+.picker{display:grid;justify-items:center;gap:10px;margin-bottom:10px}.picker label{width:100%}.choices{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.choices button{border:3px solid transparent;border-radius:50%;padding:2px;background:none}.choices .on{border-color:#7c3aed}
+@media(max-width:640px){.logo img{height:56px}}

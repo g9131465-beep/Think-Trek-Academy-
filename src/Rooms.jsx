@@ -3,10 +3,10 @@ import { useUser, db } from './Account.jsx';
 import { Side } from './Pages.jsx';
 import { ALL_SUBJECTS } from './data.js';
 import Menu from './Menu.jsx';
+import { Avatar } from './Profile.jsx';
 import Focus, { clock, Music, Rules } from './Focus.jsx';
 
 const nickname = user => user.user_metadata.nick || '';
-const Avatar = ({ name }) => <i className="avatar" style={{ background: `hsl(${[...name].reduce((n, c) => n + c.charCodeAt(0) * 37, 0) % 360} 75% 62%)` }}>{name[0]?.toUpperCase()}</i>;
 
 function Nickname({ user }) {
   const [error, setError] = useState('');
@@ -105,9 +105,9 @@ function Room({ id, user }) {
       await db.realtime.setAuth();
       if (dead) return;
       const c = db.channel('room:' + id, { config: { private: true, presence: { key: user.id } } });
-      c.on('presence', { event: 'sync' }, () => setOnline(Object.values(c.presenceState()).map(p => ({ id: p[0].id, name: p[0].name }))))
+      c.on('presence', { event: 'sync' }, () => setOnline(Object.values(c.presenceState()).map(p => ({ id: p[0].id, name: p[0].name, avatar: p[0].avatar }))))
         .on('broadcast', { event: 'refresh' }, load)
-        .subscribe(s => { if (s === 'SUBSCRIBED') c.track({ id: user.id, name: nickname(user) }); });
+        .subscribe(s => { if (s === 'SUBSCRIBED') c.track({ id: user.id, name: nickname(user), avatar: user.user_metadata.avatar }); });
       channel.current = c;
       poll = setInterval(load, 15000);
     })();
@@ -143,7 +143,7 @@ function Room({ id, user }) {
       </section>
       <div className="tgrid">
         <div className="stack">
-          <section className="panel"><Focus /><div className="people">{online.map(p => <span key={p.id}><Avatar name={p.name || 'S'} />{p.id === user.id ? 'You' : p.name}</span>)}</div></section>
+          <section className="panel"><Focus /><div className="people">{online.map(p => <span key={p.id}><Avatar n={p.avatar} />{p.id === user.id ? 'You' : p.name}</span>)}</div></section>
           <section className="panel">
             <h2>💬 Group chat</h2>
             <p className="perk">Stay kind. Never share your phone number, address, school or passwords. Tell a trusted adult if someone makes you uncomfortable.</p>
