@@ -7,6 +7,7 @@ import Notes from './Notes.jsx';
 import NotesPdfs from './Library.jsx';
 import Rooms from './Rooms.jsx';
 import Admin from './Admin.jsx';
+import MyProfile from './MyProfile.jsx';
 import PdfViewer, { Cover } from './Pdf.jsx';
 import { INFO } from './Info.jsx';
 import Planner from './Planner.jsx';
@@ -73,7 +74,7 @@ function Player({ id, videoKey }) {
   return <div className="player" ref={box} />;
 }
 
-const SIDE = [['🏠','Dashboard','student-dashboard'],[10,'Video Lectures','video-lectures'],[11,'Notes & PDFs','notes-pdfs'],[12,'Tests & Quizzes','tests-quizzes'],[13,'AI Teacher','ai-teacher'],[14,'Mind Maps & Flashcards','mind-maps-flashcards'],['notebook','Digital Notebook','digital-notebook'],['👥','Study Together','study-together'],[16,'Study Planner','study-planner']];
+const SIDE = [['🏠','Dashboard','student-dashboard'],[10,'Video Lectures','video-lectures'],[11,'Notes & PDFs','notes-pdfs'],[12,'Tests & Quizzes','tests-quizzes'],[13,'AI Teacher','ai-teacher'],[14,'Mind Maps & Flashcards','mind-maps-flashcards'],['notebook','Digital Notebook','digital-notebook'],['👥','Study Together','study-together'],[16,'Study Planner','study-planner'],['👤','My Profile','my-profile']];
 const MINE = [[1,'My Courses','courses'],['⬇️','Downloads','downloads'],['🕒','Watch Later','watch-later'],['📊','Progress','progress']];
 export const ICON = { Hindi: 4, English: 5, Maths: 6, Science: 7, 'Social Science': 8, Drawing: 9, Sanskrit: '🕉️', Physics: '⚛️', Chemistry: '⚗️', Biology: '🧬' };
 export const Art = ({ n }) => typeof n === 'number' ? <i className="sp" style={{ backgroundPositionX: (n / 16) * 100 + '%' }} />
@@ -164,6 +165,7 @@ const COLORS = ['violet', 'blue', 'green', 'yellow', 'pink', 'orange', 'cyan'];
 export default function Page({ path }) {
   const [route, query = ''] = path.split('?');
   const none = { cls: '', sub: '', q: '' };
+  if (route === 'my-profile') return <MyProfile key="me" />;
   if (['login', 'student-dashboard', 'my-profile'].includes(route)) return <Account key={route} route={route} />;
   if (route === 'tests-quizzes' || route === 'practice-tests') return <Quiz key={route} />;
   if (route === 'digital-notebook' || route === 'my-notes') return <Notes key="notes" />;

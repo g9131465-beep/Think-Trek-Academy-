@@ -106,7 +106,7 @@ function Sheet({ note, change, tool, color, marker, area, sel, setSel, label }) 
   };
   const up = () => { if (live) change({ strokes: [...strokes, live] }); setLive(null); drag.current = null; };
   const lines = note.text.split('\n').reduce((n, l) => n + 1 + Math.floor(l.length / 45), 0);
-  const bottom = Math.max(note.h || 900, ...imgs.map(i => i.y + i.w * i.r), ...strokes.map(s => box(s)[3]));
+  const bottom = Math.max(note.h || 1414, ...imgs.map(i => i.y + i.w * i.r), ...strokes.map(s => box(s)[3]));
   return (
     <div className={'sheet ' + (note.paper || 'ruled')} style={{ minHeight: ((bottom + 40) * wide) / 1000, ...(TEMPLATES.find(t => 't' + t.id === note.paper) && { backgroundImage: `url(${TEMPLATES.find(t => 't' + t.id === note.paper).image})`, backgroundSize: '100% auto' }) }}>
       {tool === 'view' ? <><h2>{note.title}</h2><Preview text={note.text} /></>
@@ -248,7 +248,7 @@ export default function Notes() {
                     <button className="chip" onClick={() => { change({ strokes: note.strokes.filter(s => s.id !== sel) }); setSel(null); }}>🗑 Delete shape</button>
                   </div>}
                   {tool === 'hl' && MARKERS.map(c => <button key={c} aria-label="Highlighter colour" className={'dot' + (c === marker ? ' sel' : '')} style={{ background: c }} onClick={() => setMarker(c)} />)}
-                  <div><button className="chip" onClick={() => roll.current.scrollBy({ top: -250, behavior: 'smooth' })}>▲ Up</button><button className="chip" onClick={() => roll.current.scrollBy({ top: 250, behavior: 'smooth' })}>▼ Down</button><button className="chip" onClick={() => change({ h: (note.h || 900) + 500 })}>➕ Longer page</button></div>
+                  <div><button className="chip" onClick={() => roll.current.scrollBy({ top: -250, behavior: 'smooth' })}>▲ Up</button><button className="chip" onClick={() => roll.current.scrollBy({ top: 250, behavior: 'smooth' })}>▼ Down</button><button className="chip" onClick={() => roll.current.scrollBy({ left: -250, behavior: 'smooth' })}>◀ Left</button><button className="chip" onClick={() => roll.current.scrollBy({ left: 250, behavior: 'smooth' })}>▶ Right</button><button className="chip" onClick={() => change({ h: (note.h || 1414) + 500 })}>➕ Longer page</button></div>
                   {tool === 'select' && !pic && !word && !shape && <p>Tap a picture or added text to select it. Drag to move.</p>}
                   {tool === 'select' && pic && <div className="adjust">
                     {[['Size', 'w', 100, 900, 420], ['Brightness', 'b', 40, 180, 100], ['Contrast', 'k', 40, 180, 100]].map(([l, k, lo, hi, d]) => <label key={k}>{l}<input type="range" min={lo} max={hi} value={pic[k] || d} onChange={e => setPic({ [k]: +e.target.value })} /></label>)}

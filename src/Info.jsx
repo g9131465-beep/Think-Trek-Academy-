@@ -14,7 +14,7 @@ const Contact = () => <Box title="📞 Contact">{CONTACT_EMAIL ? <P>Email: <a hr
 
 const Privacy = () => (
   <Box title="🔒 Privacy">
-    <P><b>What we keep:</b> your name, class, email, and what you save here (progress, test results, notes, plans, study room messages).</P>
+    <P><b>What we keep:</b> your name, class, email, the optional phone, district and date of birth, and what you save here (progress, test results, notes, plans, study room messages).</P>
     <P><b>Who can see it:</b> your notes and results are private to your account. The site administrator can see names, classes, emails and reported messages. Study room members see your nickname and messages.</P>
     <P><b>Services used:</b> Supabase (accounts and data), Cloudflare (hosting), YouTube (videos).</P>
     <P><b>Under 18:</b> please use this site with your parent’s permission. A parent can ask for the account to be deleted.</P>

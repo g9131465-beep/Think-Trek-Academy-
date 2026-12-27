@@ -227,3 +227,16 @@ main{grid-template-columns:minmax(0,1fr)}main>*,.grid>*,.two>*{min-width:0}
 .covers{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px}.covers button{flex:none;width:120px;border:3px solid transparent;border-radius:12px;background:#fff;padding:4px}.covers .on{border-color:#7c3aed}.covers small{display:block}
 .cover{display:block;width:110px;min-height:140px;font-size:40px;text-align:center}.cover canvas{width:100%;border-radius:6px}
 .roll{max-height:70vh;overflow:auto;border-radius:16px}.full .roll{max-height:75vh}
+/* My Profile */
+.phead{position:relative;display:flex;justify-content:flex-end;min-height:230px;border-radius:22px;overflow:hidden;background:linear-gradient(120deg,#bbf7d0,#bae6fd 45%,#c7d2fe)}
+.phead>img{width:62%;object-fit:cover;object-position:right;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}
+.editbtn{position:absolute;right:1%;top:5%;background:#fff!important;border:2px solid #7c3aed}.pinfo{position:absolute;left:14px;top:0;bottom:0;display:flex;align-items:center;gap:12px}.pinfo>button{border:5px solid #fff;border-radius:50%;padding:0;background:none}.pinfo h2{font-size:28px;margin:0}
+.sbar{display:flex;align-items:center;gap:8px;padding:6px 0}.sbar span{width:100px;font-weight:600;font-size:14px}.sbar>i:not(.sp){flex:1;height:10px;border-radius:9px;background:#e9d5ff;overflow:hidden}.sbar u{display:block;height:100%}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.badges button{border:0;background:none;font:600 12px Hind,sans-serif;color:#2e1065}.badges span{display:block;font-size:40px}.badges .locked{filter:grayscale(1);opacity:.45}
+.week{display:flex;justify-content:space-between;font-size:24px;text-align:center}.week small{display:block;font-size:12px}
+.goal{display:flex;justify-content:space-between;align-items:center}.goal input{width:auto}
+@media(max-width:640px){.phead>img{display:none}}
+/* Notebook: A4 wide page, small tools */
+.nbgrid .chip{padding:2px 8px;font-size:11px;margin:2px 2px 2px 0}.nbgrid .dot{width:20px;height:20px;border-width:2px;margin:0 2px}.meta input,.meta select{padding:4px 10px;font-size:13px}
+.roll{overflow:auto}.roll .sheet{width:800px;min-width:100%}
+@media(max-width:1600px){.nbgrid,.nbgrid>.tools{grid-template-columns:minmax(0,1fr)}.nbgrid>section{order:-1;padding:8px}.nbgrid>div>.tools{grid-template-columns:1fr}}
