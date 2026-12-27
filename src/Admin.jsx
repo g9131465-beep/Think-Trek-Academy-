@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useUser, db } from './Account.jsx';
-import { VIDEOS, ALL_SUBJECTS } from './data.js';
+import { VIDEOS, ALL_SUBJECTS, subjectsFor } from './data.js';
 import { QUESTIONS } from './quiz-data.js';
 
 const COMMON = [['cls', 'Class', [9, 10, 11, 12]], ['subject', 'Subject', ALL_SUBJECTS], ['chapter', 'Chapter (e.g. Chapter - 1)']];
@@ -79,45 +79,109 @@ function Content({ table }) {
   );
 }
 
-function People() {
-  const [students, setStudents] = useState([]);
-  const [reports, setReports] = useState([]);
-  const [counts, setCounts] = useState({});
-  const [ask, setAsk] = useState('');
-  const load = async () => {
-    setStudents((await db.rpc('admin_students')).data || []);
-    setReports((await db.from('reports').select('*').order('id', { ascending: false })).data || []);
-    const c = {};
-    for (const t of ['videos', 'materials', 'questions']) c[t] = (await db.from(t).select('*', { count: 'exact', head: true })).count || 0;
-    setCounts(c);
-  };
-  useEffect(() => { load(); }, []);
+const SIDE = [['home', '🏠 Dashboard'], ['videos', '▶️ Video Lectures'], ['materials', '📄 Notes, PDFs & Books'], ['questions', '🏆 Tests & Quizzes'], ['classes', '🎓 Classes & Subjects'], ['users', '👥 Users & Community'], ['rooms', '📡 Study Together'], ['announcements', '📢 Home Announcements'], ['roles', '🛡️ Manage Team'], ['help', '❓ Help & Support']];
+const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+function Chart({ students }) {
+  const now = new Date();
+  const points = Array.from({ length: 8 }, (_, i) => {
+    const end = new Date(now.getFullYear(), now.getMonth() - 6 + i, 1);
+    return { label: new Date(end - 1).toLocaleDateString('en-IN', { month: 'short' }), n: students.filter(s => new Date(s.joined) < end).length };
+  });
+  const top = Math.max(4, ...points.map(p => p.n));
+  const xy = points.map((p, i) => [30 + i * 50, 130 - (110 * p.n) / top]);
+  return (
+    <svg viewBox="0 0 400 155" className="chart" role="img" aria-label="Total users by month">
+      {[0, 0.5, 1].map(f => <g key={f}><line x1="30" x2="380" y1={130 - 110 * f} y2={130 - 110 * f} stroke="#e9d5ff" /><text x="2" y={134 - 110 * f}>{Math.round(top * f)}</text></g>)}
+      <polygon points={`30,130 ${xy.join(' ')} 380,130`} fill="#c4b5fd66" />
+      <polyline points={xy.join(' ')} fill="none" stroke="#7c3aed" strokeWidth="3" />
+      {xy.map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r="4" fill="#fff" stroke="#7c3aed" strokeWidth="2" /><text x={x - 9} y="148">{points[i].label}</text></g>)}
+    </svg>
+  );
+}
+
+function Home({ go }) {
+  const [d, setD] = useState({ students: [], videos: [], materials: [], questions: [], reports: [] });
+  useEffect(() => {
+    (async () => {
+      const get = async (t, o = 'id') => (await db.from(t).select('*').order(o, { ascending: false }).limit(1000)).data || [];
+      const [videos, materials, questions, reports] = await Promise.all([get('videos'), get('materials'), get('questions', 'chapter'), get('reports')]);
+      setD({ students: (await db.rpc('admin_students')).data || [], videos, materials, questions, reports });
+    })();
+  }, []);
+  const { students, videos, materials, questions, reports } = d;
+  const month = students.filter(s => Date.now() - new Date(s.joined) < 30 * 864e5).length;
+  const chapters = new Set([...videos, ...materials, ...questions].map(x => x.cls + x.subject + x.chapter)).size;
+  const cards = [['👥', students.length, 'Total Users', 'users'], ['▶️', videos.length, 'Video Lectures', 'videos'], ['📄', materials.length, 'Notes & PDFs', 'materials'], ['🏆', questions.length, 'Quiz Questions', 'questions'], ['🚩', reports.length, 'Open Reports', 'users']];
+  const actions = [['▶️', 'Upload Video', 'videos', 'pink'], ['📄', 'Upload PDF', 'materials', 'blue'], ['✅', 'Create Test', 'questions', 'green'], ['📖', 'Add Book', 'materials', 'yellow'], ['👥', 'Manage Users', 'users', 'violet'], ['🏠', 'Edit Home', 'announcements', 'orange']];
+  const latest = [...videos.slice(0, 3).map(v => ['▶️', v, 'videos']), ...materials.slice(0, 2).map(v => ['📄', v, 'materials'])];
   return (
     <>
-      <div className="stats">{[['👥', students.length, 'students'], ['▶️', counts.videos, 'videos'], ['📄', counts.materials, 'PDFs'], ['🏆', counts.questions, 'questions']].map(([i, n, t]) => <div key={t}><span>{i}</span><p><b>{n ?? 0}</b>{t}</p></div>)}</div>
-      <h3>🚩 Reports ({reports.length})</h3>
-      {reports.map(r => <p className="perk" key={r.id}>{r.text} <button className="chip" onClick={async () => { await db.from('reports').delete().eq('id', r.id); load(); }}>Checked</button></p>)}
-      <h3>👥 Students</h3>
-      {students.map(s => <p className="perk" key={s.id}><b>{s.name || 'No name'}</b> • Class {s.cls || '?'}<br />{s.email}<br />
-        <button className="chip" onClick={async () => { if (ask !== s.id) return setAsk(s.id); await db.rpc('admin_delete_student', { target: s.id }); load(); }}>{ask === s.id ? 'Tap again: deletes all their data' : '🗑 Delete account'}</button></p>)}
+      <img className="banner" src="/images/admin-banner2.webp" alt="Welcome to Admin Panel" />
+      <div className="astats">{cards.map(([i, n, t, to]) => <button key={t} onClick={() => go(to)}><span>{i}</span><span><b>{n.toLocaleString('en-IN')}</b>{t}</span></button>)}</div>
+      <div className="agrid">
+        <section className="panel"><h2>📊 Users Overview</h2><Chart students={students} /></section>
+        <section className="panel"><h2>⚡ Quick Actions</h2><div className="quick three">{actions.map(([i, l, to, c]) => <button key={l} className={'card ' + c} onClick={() => go(to)}><span>{i}</span>{l}</button>)}</div></section>
+        <section className="panel"><h2>🕒 Recent Users</h2>{!students.length && <p>No users yet.</p>}{students.slice(0, 5).map(s => <p className="stat" key={s.id}><span>👤 {s.name || 'Student'}</span><small>{day(s.joined)}</small></p>)}<button className="chip" onClick={() => go('users')}>View All →</button></section>
+        <section className="panel"><h2>📚 Content Summary</h2><div className="quick">{[['🎓', 'Classes', 4, 'violet'], ['📚', 'Subjects', ALL_SUBJECTS.length, 'green'], ['📖', 'Chapters', chapters, 'orange'], ['📁', 'Resources', videos.length + materials.length, 'pink']].map(([i, l, n, c]) => <button key={l} className={'card ' + c} onClick={() => go('classes')}><span>{i}</span>{l}<b>{n}</b></button>)}</div></section>
+        <section className="panel"><h2>🏅 Latest Content</h2>{!latest.length && <p className="perk">Use “Import existing” in Video Lectures first.</p>}{latest.map(([i, v, to]) => <button key={to + v.id} className="lesson" onClick={() => go(to)}>{i} {v.title}<small>Class {v.cls} {v.subject}</small></button>)}</section>
+        <section className="panel"><h2>👥 User Management</h2><div className="quick"><button className="card blue" onClick={() => go('users')}><span>👥</span>All Users<b>{students.length}</b></button><button className="card green" onClick={() => go('users')}><span>🆕</span>Joined in 30 days<b>{month}</b></button><button className="card pink" onClick={() => go('users')}><span>🚩</span>Reports<b>{reports.length}</b></button><button className="card orange" onClick={() => go('roles')}><span>🛡️</span>Manage Roles</button></div></section>
+      </div>
     </>
   );
 }
 
+function Users() {
+  const [students, setStudents] = useState([]);
+  const [reports, setReports] = useState([]);
+  const [q, setQ] = useState('');
+  const [ask, setAsk] = useState('');
+  const load = async () => {
+    setStudents((await db.rpc('admin_students')).data || []);
+    setReports((await db.from('reports').select('*').order('id', { ascending: false })).data || []);
+  };
+  useEffect(() => { load(); }, []);
+  return (
+    <section className="panel auth">
+      <h2>🚩 Reports ({reports.length})</h2>
+      {reports.map(r => <p className="perk" key={r.id}>{r.text} <button className="chip" onClick={async () => { await db.from('reports').delete().eq('id', r.id); load(); }}>Checked</button></p>)}
+      <h2>👥 Users ({students.length})</h2>
+      <input value={q} onChange={e => setQ(e.target.value)} placeholder="🔍 Search name or email" />
+      {students.filter(s => `${s.name} ${s.email}`.toLowerCase().includes(q.toLowerCase())).map(s => <p className="perk" key={s.id}><b>{s.name || 'No name'}</b> • Class {s.cls || '?'}<br />{s.email}<br />
+        <button className="chip" onClick={async () => { if (ask !== s.id) return setAsk(s.id); await db.rpc('admin_delete_student', { target: s.id }); load(); }}>{ask === s.id ? 'Tap again: deletes all their data' : '🗑 Delete account'}</button></p>)}
+    </section>
+  );
+}
+
+const INFO = {
+  classes: ['🎓 Classes & Subjects', [...[9, 10, 11, 12].map(c => `Class ${c}: ${subjectsFor(c).join(', ')}`), 'Changing this list needs a code change.']],
+  rooms: ['📡 Study Together', ['Reported messages appear under Users & Community.', 'Room owners can delete messages and remove students.']],
+  roles: ['🛡️ Manage Team', ['To add an admin, run this in the Supabase SQL Editor with their login email:', "insert into public.admins select id from auth.users where email = 'email@example.com';"]],
+  help: ['❓ Help & Support', ['Press “Import existing” once in Videos and Questions before adding new items.', 'Website changes show after a page refresh.', 'PDFs must be smaller than 10 MB. Upload only files you are allowed to share.']]
+};
+
 export default function Admin() {
   const user = useUser();
   const [admin, setAdmin] = useState(null);
-  const [tab, setTab] = useState('people');
+  const [tab, setTab] = useState('home');
   useEffect(() => { if (user) db.rpc('is_admin').then(({ data }) => setAdmin(data === true)); }, [user?.id]);
   if (!user) return <section className="panel auth"><h2>🔐 Admin</h2><a className="btn purple" href="#/login">Login</a></section>;
   if (!admin) return <section className="panel auth"><h2>{admin === null ? 'Checking…' : '⛔ Admins only'}</h2></section>;
+  const go = t => { setTab(t); scrollTo(0, 0); };
+  const name = user.user_metadata.name || 'Admin';
   return (
-    <section className="panel auth">
-      <img className="banner" src="/images/admin-banner.webp" alt="Welcome to Admin Panel" />
-      <h2>🛠 Admin Panel</h2>
-      {[['people', '📊 Overview'], ...Object.entries(TABS).map(([k, v]) => [k, v.label])].map(([k, l]) => <button key={k} className={'chip' + (tab === k ? ' sel' : '')} onClick={() => setTab(k)}>{l}</button>)}
-      {tab === 'people' ? <People /> : <Content key={tab} table={tab} />}
-      <p><small>Website पर बदलाव page refresh करने के बाद दिखते हैं।</small></p>
-    </section>
+    <div className="admin">
+      <aside className="aside">
+        <div className="who"><i>{name[0].toUpperCase()}</i><span><b>{name}</b><small>🟢 Administrator</small></span></div>
+        {SIDE.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}>{l}</button>)}
+        <a href="#/">↗ View Site</a>
+      </aside>
+      <div className="stack">
+        {tab === 'home' ? <Home go={go} />
+          : tab === 'users' ? <Users />
+          : TABS[tab] ? <section className="panel auth"><h2>{TABS[tab].label}</h2><Content key={tab} table={tab} /></section>
+          : <section className="panel auth"><h2>{INFO[tab][0]}</h2>{INFO[tab][1].map(x => <p className="perk" key={x}>{x}</p>)}</section>}
+      </div>
+    </div>
   );
 }
