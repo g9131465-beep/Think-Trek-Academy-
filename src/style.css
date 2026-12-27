@@ -213,3 +213,9 @@ header>nav>a,header nav summary{display:flex;flex-direction:column;align-items:c
 .welcome-box{position:fixed;inset:0;z-index:100;background:#2e1065d9;overflow:auto;padding:16px;color:#2e1065}.welcome-box .panel{background:#fff;max-width:420px}
 .picker{display:grid;justify-items:center;gap:10px;margin-bottom:10px}.picker label{width:100%}.choices{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.choices button{border:3px solid transparent;border-radius:50%;padding:2px;background:none}.choices .on{border-color:#7c3aed}
 @media(max-width:640px){.logo img{height:56px}}
+/* Compact header in one row */
+.logo img{height:52px}.nicon{width:32px;height:32px}header>nav>a,header nav summary{padding:3px 5px;font-size:11px}header input{width:150px;font-size:12px;padding:7px 10px}.me{padding:3px 10px 3px 3px;font-size:13px}.me .pfp{width:34px!important;height:34px!important}header{padding:6px 1.5%}
+@media(min-width:720px){header{flex-wrap:nowrap;gap:6px}header>nav{order:0;width:auto;flex-wrap:nowrap;gap:0}header>nav>a,header nav summary{white-space:nowrap}header form{margin:0;flex:0 1 150px;min-width:0}header input{width:100%}header .btn{padding:7px 10px;font-size:12px;white-space:nowrap}}
+@media(min-width:720px) and (max-width:999px){.logo img{height:40px}.nicon{width:28px;height:28px}header>nav>a,header nav summary{padding:2px 3px;font-size:9.5px}.me b{display:none}.me{padding:2px}}
+@media(max-width:719px){.logo img{height:44px}header>nav{justify-content:space-between}}
+main{grid-template-columns:minmax(0,1fr)}main>*,.grid>*,.two>*{min-width:0}
