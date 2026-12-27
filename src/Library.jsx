@@ -3,6 +3,7 @@ import { MATERIALS, VIDEOS, CLASSES, subjectsFor } from './data.js';
 import { Side, Art, ICON } from './Pages.jsx';
 import { read, write } from './Account.jsx';
 import Menu from './Menu.jsx';
+import PdfViewer, { Cover } from './Pdf.jsx';
 
 export default function Library() {
   const [cls, setCls] = useState(10);
@@ -32,6 +33,7 @@ export default function Library() {
         <div className="tgrid">
           <section className={'panel' + (full ? ' full' : '')}>
             <div className="thead"><h2>📖 {view ? 'All ' + view + 's' : `Class ${cls} – ${sub} Notes`}</h2><Menu full={full} setFull={setFull} /></div>
+            {here.length > 0 && <div className="covers">{here.map(d => <button key={d.file} className={d.file === doc?.file ? 'on' : ''} onClick={() => { setChapter(d.chapter); setFile(d.file); }}><Cover url={d.file} /><small>{d.title}</small></button>)}</div>}
             <div className="split">
               <div>
                 {!chapters.length && <p className="perk">No chapters yet.</p>}
@@ -39,10 +41,10 @@ export default function Library() {
               </div>
               <div>
                 {!doc ? <div className="empty">📄<p>PDF for this chapter will be added soon.</p></div> : <>
-                  <iframe className="pdf" src={doc.file} title={doc.title} />
+                  <PdfViewer url={doc.file} />
                   <b>{doc.title}</b><br />
                   {docs.length > 1 && docs.map(d => <button key={d.file} className="chip" onClick={() => setFile(d.file)}>{d.title}</button>)}
-                  <a className="chip" href={doc.file} target="_blank" rel="noreferrer">👁 View</a>
+                  <button className="chip" onClick={() => setFull(!full)}>👁 {full ? 'Close' : 'View full page'}</button>
                   <a className="chip" href={doc.file} download>⬇️ Download PDF</a>
                   <button className="chip" onClick={() => mark(doc.file)}>{marks.includes(doc.file) ? '🔖 Saved' : '🔖 Save'}</button>
                 </>}

@@ -219,3 +219,11 @@ header>nav>a,header nav summary{display:flex;flex-direction:column;align-items:c
 @media(min-width:720px) and (max-width:999px){.logo img{height:40px}.nicon{width:28px;height:28px}header>nav>a,header nav summary{padding:2px 3px;font-size:9.5px}.me b{display:none}.me{padding:2px}}
 @media(max-width:719px){.logo img{height:44px}header>nav{justify-content:space-between}}
 main{grid-template-columns:minmax(0,1fr)}main>*,.grid>*,.two>*{min-width:0}
+/* Even header, PDF viewer, page scroll */
+.logo img{height:74px}.me{padding:5px 16px 5px 5px;font-size:16px}.me .pfp{width:52px!important;height:52px!important}.nicon{width:40px;height:40px}
+@media(min-width:720px){header>nav{flex:1;justify-content:space-evenly;margin:0 8px}header>nav>a,header>nav>details{flex:1 1 0;max-width:120px}header>nav>a,header nav summary{justify-content:center;font-size:12px}header form{flex:0 1 130px}}
+@media(min-width:720px) and (max-width:999px){.logo img{height:52px}.nicon{width:34px;height:34px}header>nav>a,header nav summary{font-size:9.5px;white-space:normal;text-align:center;line-height:1.15}.me .pfp{width:44px!important;height:44px!important}header form{flex-basis:90px}}
+.pdfbox{max-height:70vh;overflow:auto;background:#ede9fe;border-radius:14px;padding:6px}.full .pdfbox{max-height:80vh}.pdfbox canvas{display:block;width:100%;min-height:300px;background:#fff;margin-bottom:8px}
+.covers{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px}.covers button{flex:none;width:120px;border:3px solid transparent;border-radius:12px;background:#fff;padding:4px}.covers .on{border-color:#7c3aed}.covers small{display:block}
+.cover{display:block;width:110px;min-height:140px;font-size:40px;text-align:center}.cover canvas{width:100%;border-radius:6px}
+.roll{max-height:70vh;overflow:auto;border-radius:16px}.full .roll{max-height:75vh}

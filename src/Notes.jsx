@@ -4,12 +4,13 @@ import { subjectsFor } from './data.js';
 import { Side } from './Pages.jsx';
 import Menu from './Menu.jsx';
 import ImageEditor from './ImageEditor.jsx';
+import { TEMPLATES } from './content.js';
 
 const SUBJECTS = [...new Set([...subjectsFor(10), ...subjectsFor(12)])];
 
 // **bold**, "# heading", "- list", "1. list"
 const bold = t => t.split('**').map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : p));
-function Preview({ text }) {
+export function Preview({ text }) {
   const out = [];
   let items = [], tag = null;
   const flush = () => { if (items.length) out.push(React.createElement(tag, { key: out.length }, items)); items = []; };
@@ -28,9 +29,10 @@ function Preview({ text }) {
   return <>{out}</>;
 }
 
-const TOOLS = [['text', '🅣 Type'], ['pen', '✏️ Pen'], ['hl', '🖍 Highlight'], ['erase', '🧽 Erase'], ['shapes', '🔷 Shapes'], ['label', '🔤 Add text'], ['select', '👆 Select'], ['view', '👁 View']];
+const TOOLS = [['text', '🅣 Type'], ['pen', '✏️ Pen'], ['hl', '🖍 Highlight'], ['erase', '🧽 Erase'], ['shapes', '🔷 Shapes'], ['label', '🔤 Add text'], ['select', '👆 Select'], ['scroll', '✋ Scroll'], ['view', '👁 View']];
 const PAPER = ['ruled', 'grid', 'dotted', 'plain'];
-const COLORS = ['#1e1b4b', '#2563eb', '#dc2626', '#16a34a', '#db2777'];
+const COLORS = ['#000000', '#1e1b4b', '#2563eb', '#06b6d4', '#16a34a', '#84cc16', '#eab308', '#f97316', '#dc2626', '#db2777', '#9333ea', '#78350f'];
+const MARKERS = ['#fde047', '#86efac', '#7dd3fc', '#f9a8d4', '#fdba74', '#c4b5fd'];
 
 // shrink a photo so that it fits in the account storage
 const shrink = file => new Promise((res, rej) => {
@@ -66,11 +68,16 @@ function Stroke({ s }) {
   return <polyline points={s.p.join(' ')} {...look} />;
 }
 
-function Sheet({ note, change, tool, color, area, sel, setSel, label }) {
+const box = s => { const x = s.p.map(q => q[0]), y = s.p.map(q => q[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
+
+function Sheet({ note, change, tool, color, marker, area, sel, setSel, label }) {
+  const svg = useRef();
+  const [wide, setWide] = useState(1000);
+  useEffect(() => { const o = new ResizeObserver(([e]) => setWide(e.contentRect.width || 1000)); o.observe(svg.current); return () => o.disconnect(); }, []);
   const [live, setLive] = useState(null);
   const drag = useRef(null);
   const strokes = note.strokes || [], imgs = imagesOf(note), texts = note.labels || [];
-  const active = !['text', 'view'].includes(tool);
+  const active = !['text', 'view', 'scroll'].includes(tool);
   const point = e => { const r = e.currentTarget.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top].map(v => Math.round((v * 1000) / r.width)); };
   const erase = p => { const left = strokes.filter(s => !s.p.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 30)); if (left.length < strokes.length) change({ strokes: left }); };
   const down = e => {
@@ -80,34 +87,40 @@ function Sheet({ note, change, tool, color, area, sel, setSel, label }) {
     if (tool === 'label') { if (label.trim()) change({ labels: [...texts, { id: Date.now(), text: label.trim(), c: color, x: p[0], y: p[1] }] }); return; }
     if (tool === 'select') {
       const hit = [...texts].reverse().find(t => p[0] > t.x - 10 && p[0] < t.x + t.text.length * 18 + 10 && Math.abs(p[1] - t.y + 10) < 30)
+        || [...strokes].reverse().find(s => { const [a, b, c, d] = box(s); return p[0] > a - 20 && p[0] < c + 20 && p[1] > b - 20 && p[1] < d + 20; })
         || [...imgs].reverse().find(i => p[0] > i.x && p[0] < i.x + i.w && p[1] > i.y && p[1] < i.y + i.w * i.r);
       setSel(hit ? hit.id : null);
+      if (hit?.p) { drag.current = { id: hit.id, last: p }; return; }
       drag.current = hit ? { id: hit.id, dx: p[0] - hit.x, dy: p[1] - hit.y } : null;
       return;
     }
     if (tool === 'erase') return erase(p);
-    setLive({ t: tool, c: tool === 'hl' ? '#fde047' : color, w: tool === 'hl' ? 24 : 4, o: tool === 'hl' ? 0.5 : 1, p: [p] });
+    setLive({ t: tool, id: Date.now(), c: tool === 'hl' ? marker : color, w: tool === 'hl' ? 24 : 4, o: tool === 'hl' ? 0.5 : 1, p: [p] });
   };
   const move = e => {
     const p = point(e), d = drag.current;
+    if (d?.last) { const dx = p[0] - d.last[0], dy = p[1] - d.last[1]; d.last = p; return change({ strokes: strokes.map(s => (s.id === d.id ? { ...s, p: s.p.map(q => [q[0] + dx, q[1] + dy]) } : s)) }); }
     if (d) { const at = o => (o.id === d.id ? { ...o, x: p[0] - d.dx, y: p[1] - d.dy } : o); return change({ imgs: imgs.map(at), img: '', labels: texts.map(at) }); }
     if (tool === 'erase' && e.buttons) return erase(p);
     if (live) setLive({ ...live, p: [...live.p, p] });
   };
   const up = () => { if (live) change({ strokes: [...strokes, live] }); setLive(null); drag.current = null; };
   const lines = note.text.split('\n').reduce((n, l) => n + 1 + Math.floor(l.length / 45), 0);
-  const bottom = Math.max(460, ...imgs.map(i => i.y + i.w * i.r));
+  const bottom = Math.max(note.h || 900, ...imgs.map(i => i.y + i.w * i.r), ...strokes.map(s => box(s)[3]));
   return (
-    <div className={'sheet ' + (note.paper || 'ruled')} style={{ aspectRatio: imgs.length ? `1000 / ${Math.round(bottom + 40)}` : undefined }}>
+    <div className={'sheet ' + (note.paper || 'ruled')} style={{ minHeight: ((bottom + 40) * wide) / 1000, ...(TEMPLATES.find(t => 't' + t.id === note.paper) && { backgroundImage: `url(${TEMPLATES.find(t => 't' + t.id === note.paper).image})`, backgroundSize: '100% auto' }) }}>
       {tool === 'view' ? <><h2>{note.title}</h2><Preview text={note.text} /></>
         : <textarea ref={area} rows={Math.max(16, lines + 2)} value={note.text} maxLength="20000" placeholder="Write here…" onChange={e => change({ text: e.target.value })} />}
-      <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMinYMin meet" className={active ? 'draw' : ''} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <svg ref={svg} className={active ? 'draw' : ''} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <g transform={`scale(${wide / 1000})`}>
         {imgs.map(i => <g key={i.id} transform={`rotate(${i.rot || 0} ${i.x + i.w / 2} ${i.y + (i.w * i.r) / 2})`}>
           <image href={i.src} x={i.x} y={i.y} width={i.w} height={i.w * i.r} preserveAspectRatio="none" style={{ filter: `brightness(${i.b || 100}%) contrast(${i.k || 100}%)` }} />
           {sel === i.id && tool === 'select' && <rect x={i.x} y={i.y} width={i.w} height={i.w * i.r} fill="none" stroke="#7c3aed" strokeWidth="6" strokeDasharray="14 8" />}
         </g>)}
         {strokes.map((s, i) => <Stroke key={i} s={s} />)}{live && <Stroke s={live} />}
         {texts.map(t => <text key={t.id} x={t.x} y={t.y} fill={t.c} fontSize="32" fontWeight="700" stroke={sel === t.id ? '#fde047' : '#fff'} strokeWidth="5" paintOrder="stroke">{t.text}</text>)}
+        {tool === 'select' && strokes.filter(x => x.id && x.id === sel).map(x => { const [l, t, r, m] = box(x); return <rect key="s" x={l - 8} y={t - 8} width={r - l + 16} height={m - t + 16} fill="none" stroke="#7c3aed" strokeWidth="4" strokeDasharray="12 8" />; })}
+        </g>
       </svg>
     </div>
   );
@@ -128,6 +141,9 @@ export default function Notes() {
   const [sel, setSel] = useState(null);
   const [label, setLabel] = useState('');
   const [edit, setEdit] = useState(false);
+  const [marker, setMarker] = useState(MARKERS[0]);
+  const [more, setMore] = useState(false);
+  const roll = useRef();
   useEffect(() => {
     const f = () => setNotes(read('notes', []));
     f(); addEventListener('loaded', f); return () => removeEventListener('loaded', f);
@@ -151,6 +167,9 @@ export default function Notes() {
   const pics = note ? imagesOf(note) : [];
   const pic = pics.find(i => i.id === sel);
   const word = note?.labels?.find(t => t.id === sel);
+  const shape = note?.strokes?.find(s => s.id && s.id === sel);
+  const setShape = fn => change({ strokes: note.strokes.map(s => (s.id === sel ? fn(s) : s)) });
+  const resize = (kx, ky) => setShape(s => { const [a, b] = box(s); return { ...s, p: s.p.map(q => [a + (q[0] - a) * kx, b + (q[1] - b) * ky]) }; });
   const setPic = patch => change({ img: '', imgs: pics.map(i => (i.id === sel ? { ...i, ...patch } : i)) });
   const photo = async e => {
     const files = [...e.target.files]; e.target.value = '';
@@ -198,7 +217,9 @@ export default function Notes() {
                   <button className="card orange" onClick={() => add({ ...note, title: note.title + ' (copy)' })}>📑 Duplicate</button>
                   <button className="card pink" onClick={() => { if (!ask) return setAsk(true); save(notes.filter(n => n.id !== note.id)); open(null); }}>{ask ? 'Tap again' : '🗑 Delete'}</button>
                 </div></section>
-                <section className="panel"><h2>📚 Templates</h2><div className="quick">{PAPER.map(p => <button key={p} className={'card violet' + ((note.paper || 'ruled') === p ? ' chosen' : '')} onClick={() => change({ paper: p })}>{p}</button>)}</div></section>
+                <section className="panel"><h2>📚 Templates</h2><div className="quick">{PAPER.map(p => <button key={p} className={'card violet' + ((note.paper || 'ruled') === p ? ' chosen' : '')} onClick={() => change({ paper: p })}>{p}</button>)}
+                  {more && TEMPLATES.map(t => <button key={t.id} className={'card violet' + (note.paper === 't' + t.id ? ' chosen' : '')} onClick={() => change({ paper: 't' + t.id })}><img src={t.image} alt="" width="50" />{t.name}</button>)}
+                  <button className="card pink" onClick={() => setMore(!more)}>{more ? 'Less' : '➕ More'}</button></div>{more && !TEMPLATES.length && <small>More templates will be added soon.</small>}</section>
                 <section className="panel"><h2>⚡ Quick Actions</h2><div className="quick">
                   <button className="card blue" onClick={share}>📤 Share text</button>
                   <button className="card green" onClick={() => window.print()}>⬇️ PDF / Print</button>
@@ -221,7 +242,14 @@ export default function Notes() {
                   {tool === 'text' && [['# ', 'Heading'], ['- ', '• List'], ['1. ', '1. List'], ['**', 'Bold']].map(([m, l]) => <button key={l} className="chip" onClick={() => format(m)}>{l}</button>)}
                   {(tool === 'shapes' || SHAPES.some(x => x[0] === tool)) && <div>{SHAPES.map(([t, l]) => <button key={t} className={'chip' + (t === tool ? ' sel' : '')} onClick={() => setTool(t)}>{l}</button>)}</div>}
                   {tool === 'label' && <div className="filters"><input value={label} maxLength="60" onChange={e => setLabel(e.target.value)} placeholder="Type text, then tap on the page or picture" /></div>}
-                  {tool === 'select' && !pic && !word && <p>Tap a picture or added text to select it. Drag to move.</p>}
+                  {tool === 'select' && shape && <div>
+                    {[['↔ Wider', 1.15, 1], ['↔ Narrower', 0.87, 1], ['↕ Taller', 1, 1.15], ['↕ Shorter', 1, 0.87]].map(([l, x, y]) => <button key={l} className="chip" onClick={() => resize(x, y)}>{l}</button>)}
+                    {COLORS.map(c => <button key={c} aria-label="Shape colour" className="dot" style={{ background: c }} onClick={() => setShape(s => ({ ...s, c }))} />)}
+                    <button className="chip" onClick={() => { change({ strokes: note.strokes.filter(s => s.id !== sel) }); setSel(null); }}>🗑 Delete shape</button>
+                  </div>}
+                  {tool === 'hl' && MARKERS.map(c => <button key={c} aria-label="Highlighter colour" className={'dot' + (c === marker ? ' sel' : '')} style={{ background: c }} onClick={() => setMarker(c)} />)}
+                  <div><button className="chip" onClick={() => roll.current.scrollBy({ top: -250, behavior: 'smooth' })}>▲ Up</button><button className="chip" onClick={() => roll.current.scrollBy({ top: 250, behavior: 'smooth' })}>▼ Down</button><button className="chip" onClick={() => change({ h: (note.h || 900) + 500 })}>➕ Longer page</button></div>
+                  {tool === 'select' && !pic && !word && !shape && <p>Tap a picture or added text to select it. Drag to move.</p>}
                   {tool === 'select' && pic && <div className="adjust">
                     {[['Size', 'w', 100, 900, 420], ['Brightness', 'b', 40, 180, 100], ['Contrast', 'k', 40, 180, 100]].map(([l, k, lo, hi, d]) => <label key={k}>{l}<input type="range" min={lo} max={hi} value={pic[k] || d} onChange={e => setPic({ [k]: +e.target.value })} /></label>)}
                     <button className="chip" onClick={() => setPic({ rot: ((pic.rot || 0) + 90) % 360 })}>⟳ Rotate</button>
@@ -232,7 +260,7 @@ export default function Notes() {
                   {edit && pic && <ImageEditor src={pic.src} cancel={() => setEdit(false)} done={(src, r) => { setPic({ src, r }); setEdit(false); }} />}
                   {['pen', 'label', 'shapes', ...SHAPES.map(x => x[0])].includes(tool) && COLORS.map(c => <button key={c} aria-label="Ink colour" className={'dot' + (c === color ? ' sel' : '')} style={{ background: c }} onClick={() => setColor(c)} />)}
                 </div>
-                <Sheet note={note} change={p => { if (p.strokes && p.strokes.length > (note.strokes || []).length) setRedo([]); change(p); }} tool={tool === 'shapes' ? 'rect' : tool} color={color} area={area} sel={sel} setSel={setSel} label={label} />
+                <div className="roll" ref={roll}><Sheet marker={marker} note={note} change={p => { if (p.strokes && p.strokes.length > (note.strokes || []).length) setRedo([]); change(p); }} tool={tool === 'shapes' ? 'rect' : tool} color={color} area={area} sel={sel} setSel={setSel} label={label} /></div>
               </>}
             </section>
           </div>

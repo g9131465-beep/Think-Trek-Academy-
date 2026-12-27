@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useUser, db } from './Account.jsx';
 import { VIDEOS, ALL_SUBJECTS, subjectsFor } from './data.js';
 import { QUESTIONS } from './quiz-data.js';
+import Templates from './Templates.jsx';
 
 const COMMON = [['cls', 'Class', [9, 10, 11, 12]], ['subject', 'Subject', ALL_SUBJECTS], ['chapter', 'Chapter (e.g. Chapter - 1)']];
 const TABS = {
@@ -79,7 +80,7 @@ function Content({ table }) {
   );
 }
 
-const SIDE = [['home', '🏠 Dashboard'], ['videos', '▶️ Video Lectures'], ['materials', '📄 Notes, PDFs & Books'], ['questions', '🏆 Tests & Quizzes'], ['classes', '🎓 Classes & Subjects'], ['users', '👥 Users & Community'], ['rooms', '📡 Study Together'], ['announcements', '📢 Home Announcements'], ['roles', '🛡️ Manage Team'], ['help', '❓ Help & Support']];
+const SIDE = [['home', '🏠 Dashboard'], ['videos', '▶️ Video Lectures'], ['materials', '📄 Notes, PDFs & Books'], ['questions', '🏆 Tests & Quizzes'], ['classes', '🎓 Classes & Subjects'], ['users', '👥 Users & Community'], ['rooms', '📡 Study Together'], ['announcements', '📢 Home Announcements'], ['templates', '📚 Page Templates'], ['roles', '🛡️ Manage Team'], ['help', '❓ Help & Support']];
 const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
 function Chart({ students }) {
@@ -179,6 +180,7 @@ export default function Admin() {
       <div className="stack">
         {tab === 'home' ? <Home go={go} />
           : tab === 'users' ? <Users />
+          : tab === 'templates' ? <Templates />
           : TABS[tab] ? <section className="panel auth"><h2>{TABS[tab].label}</h2><Content key={tab} table={tab} /></section>
           : <section className="panel auth"><h2>{INFO[tab][0]}</h2>{INFO[tab][1].map(x => <p className="perk" key={x}>{x}</p>)}</section>}
       </div>

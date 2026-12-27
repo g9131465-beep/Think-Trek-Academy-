@@ -7,6 +7,7 @@ import Notes from './Notes.jsx';
 import NotesPdfs from './Library.jsx';
 import Rooms from './Rooms.jsx';
 import Admin from './Admin.jsx';
+import PdfViewer, { Cover } from './Pdf.jsx';
 import { INFO } from './Info.jsx';
 import Planner from './Planner.jsx';
 import MindMap from './MindMap.jsx';
@@ -146,11 +147,11 @@ function Library({ init, type, title }) {
       {!list.length && <p className="perk">No PDF here yet.</p>}
       {list.map(m => (
         <div className="perk" key={m.file}>
-          <b>{m.title}</b><p>Class {m.cls} • {m.subject} • {m.chapter}</p>
+          <Cover url={m.file} /><b>{m.title}</b><p>Class {m.cls} • {m.subject} • {m.chapter}</p>
           <button className="chip" onClick={() => setOpen(open === m.file ? '' : m.file)}>👁 Preview</button>
           <a className="chip" href={m.file} download>⬇️ Download</a>
           <button className="chip" onClick={() => setMarks(toggle(marks, m.file))}>{marks.includes(m.file) ? '🔖 Saved' : 'Bookmark'}</button>
-          {open === m.file && <><p><a href={m.file} target="_blank" rel="noreferrer">Preview not showing? Open in new tab</a></p><iframe className="pdf" src={m.file} title={m.title} /></>}
+          {open === m.file && <PdfViewer url={m.file} />}
         </div>
       ))}
     </Box>

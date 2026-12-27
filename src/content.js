@@ -4,7 +4,8 @@ import { VIDEOS, MATERIALS } from './data.js';
 import { QUESTIONS } from './quiz-data.js';
 
 export const ANNOUNCEMENTS = [];
-const LISTS = { videos: VIDEOS, materials: MATERIALS, questions: QUESTIONS, announcements: ANNOUNCEMENTS };
+export const TEMPLATES = [];
+const LISTS = { videos: VIDEOS, materials: MATERIALS, questions: QUESTIONS, announcements: ANNOUNCEMENTS, templates: TEMPLATES };
 
 export async function loadContent() {
   if (!db) return;
