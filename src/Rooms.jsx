@@ -166,7 +166,7 @@ export default function Rooms({ id }) {
       <div className="stack">
         {user === undefined ? <section className="panel"><h2>Loading…</h2></section>
           : !user ? <section className="panel auth"><h2>👥 Study Together</h2><p className="perk">Login to join study rooms. If you came from an invite link, open it again after login.</p><a className="btn purple" href="#/login">Login / Sign Up</a></section>
-          : id ? <Room key={id} id={id} user={user} /> : <Lobby user={user} />}
+          : id ? <Room key={id} id={id} user={user} /> : <><img className="banner" src="/images/together-banner.webp" alt="Study Together" /><Lobby user={user} /></>}
       </div>
     </div>
   );

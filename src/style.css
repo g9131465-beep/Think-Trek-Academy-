@@ -178,3 +178,10 @@ img.sp{border-radius:8px}
 /* Planner and flashcards */
 .map>b{display:inline-block;background:#6d28d9;color:#fff;border-radius:30px;padding:8px 18px}.map ul{list-style:none;margin-left:24px;border-left:3px solid #a855f7}.map li{padding:6px 0 0}.map li::before{content:"";display:inline-block;width:20px;height:3px;background:#a855f7;vertical-align:middle}.map span{background:#fce7f3;border-radius:20px;padding:4px 12px;display:inline-block}
 .flash{display:block;width:100%;min-height:150px;border:0;border-radius:20px;padding:18px;font:600 19px Hind,sans-serif;color:#2e1065;background:linear-gradient(135deg,#fde68a,#f9a8d4);margin-bottom:6px}.flash.back{background:linear-gradient(135deg,#a7f3d0,#bae6fd)}.flash small{display:block;font-weight:400;margin-top:8px}
+/* Study Planner */
+.auth .banner{margin:0 0 8px}
+.ptabs{display:flex;flex-wrap:wrap;gap:8px}.ptabs button{flex:1;border:2px solid #ddd6fe;background:#fff;color:#2e1065;border-radius:30px;padding:9px 12px;font:600 15px Hind,sans-serif;white-space:nowrap}.ptabs .on{background:linear-gradient(90deg,#5b21b6,#a855f7);color:#fff}
+.pgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:start}
+.cal{background:linear-gradient(#bae6fd,#fef9c3 70%,#bbf7d0)}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.days button{border:0;border-radius:50%;aspect-ratio:1;background:#ffffffb3;color:#2e1065;font:600 14px Hind,sans-serif}.days .has{box-shadow:inset 0 -5px #ec4899}.days .on{background:#6d28d9;color:#fff}
+.task{display:flex;align-items:center;gap:6px;border-radius:16px;padding:7px 10px;margin:6px 0;background:var(--bg)}.task span{flex:1;min-width:0}.task small{display:block}.task button{border:0;background:none;font-size:18px}
+@media(max-width:1100px){.pgrid{grid-template-columns:1fr}}

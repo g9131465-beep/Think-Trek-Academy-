@@ -8,6 +8,7 @@ import NotesPdfs from './Library.jsx';
 import Rooms from './Rooms.jsx';
 import Admin from './Admin.jsx';
 import { INFO } from './Info.jsx';
+import Planner from './Planner.jsx';
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
@@ -167,6 +168,8 @@ export default function Page({ path }) {
   if (route === 'study-together') return <Rooms key="rooms" />;
   if (route.startsWith('study-room-')) return <Rooms key={route} id={route.slice(11)} />;
   if (route === 'admin') return <Admin key="admin" />;
+  if (route === 'study-planner') return <Planner key="planner" />;
+  if (route === 'mind-maps-flashcards') { const View = INFO[route]; return <div className="vpage tpage" key={route}><Side active={route} /><div className="stack"><img className="banner" src="/images/mindmap-banner.webp" alt="Mind Map and Flashcards" /><View /></div></div>; }
   if (INFO[route]) { const View = INFO[route]; return <View key={route} />; }
   if (route === 'courses') return <Box title="🎓 Courses"><Tiles items={CLASSES.map((c, i) => ['Class ' + c, '#/class-' + c, COLORS[i]])} /></Box>;
   if (route === 'subjects') return <Box title="📚 Subjects"><Tiles items={ALL_SUBJECTS.map((s, i) => [s, '#/' + slug(s), COLORS[i % 7]])} /></Box>;

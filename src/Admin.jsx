@@ -113,6 +113,7 @@ export default function Admin() {
   if (!admin) return <section className="panel auth"><h2>{admin === null ? 'Checking…' : '⛔ Admins only'}</h2></section>;
   return (
     <section className="panel auth">
+      <img className="banner" src="/images/admin-banner.webp" alt="Welcome to Admin Panel" />
       <h2>🛠 Admin Panel</h2>
       {[['people', '📊 Overview'], ...Object.entries(TABS).map(([k, v]) => [k, v.label])].map(([k, l]) => <button key={k} className={'chip' + (tab === k ? ' sel' : '')} onClick={() => setTab(k)}>{l}</button>)}
       {tab === 'people' ? <People /> : <Content key={tab} table={tab} />}
