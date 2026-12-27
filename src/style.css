@@ -175,3 +175,6 @@ img.sp{border-radius:8px}
 .stack{grid-template-columns:minmax(0,1fr)}.vpage>.stack,.tgrid>*{min-width:0}label.perk input{width:auto;margin-right:8px}
 /* Admin and announcements */
 .notice{margin:10px 2% 0;padding:10px 16px;border-radius:16px;background:linear-gradient(90deg,#fef3c7,#fbcfe8);font-weight:600}.auth label{display:grid;font-weight:600}
+/* Planner and flashcards */
+.map>b{display:inline-block;background:#6d28d9;color:#fff;border-radius:30px;padding:8px 18px}.map ul{list-style:none;margin-left:24px;border-left:3px solid #a855f7}.map li{padding:6px 0 0}.map li::before{content:"";display:inline-block;width:20px;height:3px;background:#a855f7;vertical-align:middle}.map span{background:#fce7f3;border-radius:20px;padding:4px 12px;display:inline-block}
+.flash{display:block;width:100%;min-height:150px;border:0;border-radius:20px;padding:18px;font:600 19px Hind,sans-serif;color:#2e1065;background:linear-gradient(135deg,#fde68a,#f9a8d4);margin-bottom:6px}.flash.back{background:linear-gradient(135deg,#a7f3d0,#bae6fd)}.flash small{display:block;font-weight:400;margin-top:8px}
