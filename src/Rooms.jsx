@@ -3,44 +3,73 @@ import { useUser, db } from './Account.jsx';
 import { Side } from './Pages.jsx';
 import { ALL_SUBJECTS } from './data.js';
 import Menu from './Menu.jsx';
+import Focus, { clock, Music, Rules } from './Focus.jsx';
 
-const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-const firstName = user => (user.user_metadata.name || 'Student').trim().split(' ')[0].slice(0, 30);
+const nickname = user => user.user_metadata.nick || '';
+const Avatar = ({ name }) => <i className="avatar" style={{ background: `hsl(${[...name].reduce((n, c) => n + c.charCodeAt(0) * 37, 0) % 360} 75% 62%)` }}>{name[0]?.toUpperCase()}</i>;
+
+function Nickname({ user }) {
+  const [error, setError] = useState('');
+  const save = async e => {
+    e.preventDefault();
+    const nick = e.target.nick.value.trim();
+    const real = (user.user_metadata.name || '').toLowerCase().split(' ').filter(w => w.length > 2);
+    if (real.some(w => nick.toLowerCase().includes(w))) return setError('Please do not use your real name.');
+    const r = await db.auth.updateUser({ data: { nick } });
+    if (r.error) setError(r.error.message);
+  };
+  return (
+    <section className="panel auth">
+      <h2>🎭 {nickname(user) ? 'Change nickname' : 'Choose a nickname'}</h2>
+      <p className="perk">Others see only this nickname. Do not use your real name.</p>
+      <form onSubmit={save}><input name="nick" defaultValue={nickname(user)} placeholder="Nickname" required minLength="3" maxLength="20" /><button className="btn purple">Save</button></form>
+      {error && <p className="perk" role="alert">{error}</p>}
+    </section>
+  );
+}
 
 function Lobby({ user }) {
-  const [rooms, setRooms] = useState(null);
+  const [rooms, setRooms] = useState([]);
   const [error, setError] = useState('');
-  const load = async () => {
-    const { data, error } = await db.from('rooms').select('*').order('created_at', { ascending: false }).limit(50);
-    if (error) setError('Rooms are not set up yet, or the network failed: ' + error.message);
-    setRooms(data || []);
-  };
-  useEffect(() => { load(); }, []);
+  const [creating, setCreating] = useState(false);
+  const [filter, setFilter] = useState(0);
+  const [rename, setRename] = useState(false);
+  useEffect(() => { db.from('rooms').select('*').order('created_at', { ascending: false }).limit(50).then(({ data, error }) => { if (error) setError(error.message); setRooms(data || []); }); }, []);
   const create = async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
-    const { data, error } = await db.from('rooms').insert({ name: f.name.trim(), subject: f.subject, is_public: f.kind === 'public' }).select().single();
+    const { data, error } = await db.from('rooms').insert({ name: f.name.trim(), subject: `Class ${f.cls} • ${f.subject}`, is_public: f.kind === 'public' }).select().single();
     if (error) return setError(error.message);
     location.hash = '#/study-room-' + data.id;
   };
+  const list = rooms.filter(r => !filter || r.subject.startsWith(`Class ${filter} `));
+  const scroll = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   return (
-    <>
-      <section className="panel auth">
-        <h2>➕ Create a study room</h2>
-        <form onSubmit={create}>
+    <div className="sgrid">
+      <section className="panel" id="rooms">
+        <div className="thead"><h2>📡 Join a Study Room</h2><button className="btn purple" onClick={() => setCreating(!creating)}>+ Create Room</button></div>
+        {creating && <form className="auth" onSubmit={create}>
           <input name="name" placeholder="Room name" required maxLength="60" />
+          <select name="cls">{[10, 9, 11, 12].map(c => <option key={c} value={c}>Class {c}</option>)}</select>
           <select name="subject">{ALL_SUBJECTS.map(s => <option key={s}>{s}</option>)}</select>
-          <select name="kind"><option value="private">🔒 Private (only with invite link)</option><option value="public">🌍 Public (any student can join)</option></select>
-          <button className="btn purple">Create room</button>
-        </form>
-      </section>
-      <section className="panel">
-        <h2>👥 Rooms</h2>
+          <select name="kind"><option value="private">🔒 Private (invite link only)</option><option value="public">🌍 Public</option></select>
+          <button className="btn purple">Create</button>
+        </form>}
+        {[0, 9, 10, 11, 12].map(c => <button key={c} className={'chip' + (c === filter ? ' sel' : '')} onClick={() => setFilter(c)}>{c ? 'Class ' + c : 'All Rooms'}</button>)}
         {error && <p className="perk" role="alert">{error}</p>}
-        {rooms && !rooms.length && <p className="perk">No rooms yet. Create the first one.</p>}
-        {rooms?.map(r => <a key={r.id} className="lesson" href={'#/study-room-' + r.id}>{r.is_public ? '🌍' : '🔒'} {r.name}<small>{r.subject}{r.owner === user.id && ' • You are the owner'}</small></a>)}
+        {!list.length && <p className="perk">No rooms yet. Create the first one.</p>}
+        {list.map((r, i) => <div key={r.id} className={'task ' + ['green', 'pink', 'blue', 'yellow', 'violet'][i % 5]}><span><b>{r.is_public ? '🌍' : '🔒'} {r.name}</b><small>{r.subject}</small></span><a className="join" href={'#/study-room-' + r.id}>Join</a></div>)}
       </section>
-    </>
+      <div className="stack">
+        <section className="panel"><h2>🟢 Focus Desk</h2><Focus /></section>
+        <button className="chip" onClick={() => setRename(!rename)}>🎭 {nickname(user)} – change nickname</button>
+        {rename && <Nickname user={user} />}
+      </div>
+      <div className="stack">
+        <section className="panel"><h2>🧰 Study Tools</h2><div className="quick"><a className="card pink" href="#/study-planner">🍅 Pomodoro</a><a className="card green" href="#/study-planner">📝 To-Do List</a><a className="card yellow" href="#/student-dashboard">🎯 Study Goals</a><Music /></div></section>
+        <Rules />
+      </div>
+    </div>
   );
 }
 
@@ -71,14 +100,14 @@ function Room({ id, user }) {
     let dead = false, poll;
     (async () => {
       // a second join fails harmlessly on the primary key; a removed student stays removed
-      await db.from('members').insert({ room_id: id, name: firstName(user) });
+      await db.from('members').insert({ room_id: id, name: nickname(user) });
       if (dead || !(await load())) return;
       await db.realtime.setAuth();
       if (dead) return;
       const c = db.channel('room:' + id, { config: { private: true, presence: { key: user.id } } });
       c.on('presence', { event: 'sync' }, () => setOnline(Object.values(c.presenceState()).map(p => ({ id: p[0].id, name: p[0].name }))))
         .on('broadcast', { event: 'refresh' }, load)
-        .subscribe(s => { if (s === 'SUBSCRIBED') c.track({ id: user.id, name: firstName(user) }); });
+        .subscribe(s => { if (s === 'SUBSCRIBED') c.track({ id: user.id, name: nickname(user) }); });
       channel.current = c;
       poll = setInterval(load, 15000);
     })();
@@ -114,6 +143,7 @@ function Room({ id, user }) {
       </section>
       <div className="tgrid">
         <div className="stack">
+          <section className="panel"><Focus /><div className="people">{online.map(p => <span key={p.id}><Avatar name={p.name || 'S'} />{p.id === user.id ? 'You' : p.name}</span>)}</div></section>
           <section className="panel">
             <h2>💬 Group chat</h2>
             <p className="perk">Stay kind. Never share your phone number, address, school or passwords. Tell a trusted adult if someone makes you uncomfortable.</p>
@@ -126,7 +156,7 @@ function Room({ id, user }) {
                 </div>
               ))}
             </div>
-            <form className="ask" onSubmit={e => field(e, v => db.from('messages').insert({ room_id: id, name: firstName(user), text: v }))}><input name="v" maxLength="500" placeholder="Message…" /><button className="btn purple">Send</button></form>
+            <form className="ask" onSubmit={e => field(e, v => db.from('messages').insert({ room_id: id, name: nickname(user), text: v }))}><input name="v" maxLength="500" placeholder="Message…" /><button className="btn purple">Send</button></form>
           </section>
         </div>
         <div className="stack">
@@ -140,6 +170,8 @@ function Room({ id, user }) {
             <h2>🟢 Online now ({online.length})</h2>
             {online.map(p => <p className="perk" key={p.id}>{p.name} {p.id === room.owner && '👑'} {owner && p.id !== user.id && members.some(m => m.user_id === p.id && !m.banned) && <button className="chip" onClick={() => act(db.from('members').update({ banned: true }).eq('room_id', id).eq('user_id', p.id))}>Remove</button>}</p>)}
           </section>
+          <section className="panel"><div className="quick"><Music /><a className="card green" href="#/study-planner">📝 To-Do List</a></div></section>
+          <Rules />
           <section className="panel">
             <h2>🎯 Shared goals</h2>
             {goals.map(g => <label className="perk" key={g.id}><input type="checkbox" checked={g.done} onChange={() => act(db.from('goals').update({ done: !g.done }).eq('id', g.id))} /> {g.text}</label>)}
@@ -166,6 +198,7 @@ export default function Rooms({ id }) {
       <div className="stack">
         {user === undefined ? <section className="panel"><h2>Loading…</h2></section>
           : !user ? <section className="panel auth"><h2>👥 Study Together</h2><p className="perk">Login to join study rooms. If you came from an invite link, open it again after login.</p><a className="btn purple" href="#/login">Login / Sign Up</a></section>
+          : !nickname(user) ? <Nickname user={user} />
           : id ? <Room key={id} id={id} user={user} /> : <><img className="banner" src="/images/together-banner.webp" alt="Study Together" /><Lobby user={user} /></>}
       </div>
     </div>
