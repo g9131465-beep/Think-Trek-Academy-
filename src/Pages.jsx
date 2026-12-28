@@ -165,7 +165,7 @@ const COLORS = ['violet', 'blue', 'green', 'yellow', 'pink', 'orange', 'cyan'];
 export default function Page({ path }) {
   const [route, query = ''] = path.split('?');
   const none = { cls: '', sub: '', q: '' };
-  if (route === 'my-profile') return <MyProfile key="me" />;
+  if (route === 'my-profile' || route === 'student-dashboard') return <MyProfile key="me" />;
   if (['login', 'student-dashboard', 'my-profile'].includes(route)) return <Account key={route} route={route} />;
   if (route === 'tests-quizzes' || route === 'practice-tests') return <Quiz key={route} />;
   if (route === 'digital-notebook' || route === 'my-notes') return <Notes key="notes" />;

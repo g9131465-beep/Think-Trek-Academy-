@@ -43,7 +43,7 @@ function Header() {
         : <a key={n} className={page === (n === 'Home' ? '' : slug(n)) ? 'on' : ''} href={n === 'Home' ? '#/' : to(n)}><NavIcon n={i} />{n}</a>)}
       </nav>
       <form onSubmit={search}><input value={q} onChange={e => setQ(e.target.value)} placeholder="🔍 Search chapters, topics..." aria-label="Search" /></form>
-      {user ? <a className="me" href="#/student-dashboard" title="My Dashboard"><Avatar n={meta.avatar} size={44} /><b>{meta.nick || 'My Profile'}</b></a>
+      {user ? <a className="me" href="#/my-profile" title="My Profile"><Avatar n={meta.avatar} size={44} /><b>{meta.nick || 'My Profile'}</b></a>
         : <a className="btn purple" href="#/login">👤 Login / Sign Up</a>}
       {needsProfile(user) && !location.search.includes('reset') && <div className="welcome-box"><section className="panel auth"><h2>👋 Welcome! Make your profile</h2><ProfilePicker user={user} /></section></div>}
     </header>

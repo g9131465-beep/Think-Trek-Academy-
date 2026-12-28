@@ -63,6 +63,7 @@ function View({ user }) {
       </div>
       <div className="ptabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
       {msg && <p className="perk" role="status">{msg}</p>}
+      {tab === 'profile' && (() => { const last = VIDEOS.find(v => v.url === read('lastVideo', '')); return last && <section className="panel"><h2>▶️ Continue watching</h2><a className="chip" href={`#/class-${last.cls}-${slug(last.subject)}`}>{last.title} →</a></section>; })()}
       {tab === 'profile' && (
         <div className="agrid">
           <div className="stack">

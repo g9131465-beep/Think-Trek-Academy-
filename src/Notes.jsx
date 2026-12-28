@@ -195,22 +195,9 @@ export default function Notes() {
 
   return (
     <div className="vpage tpage">
-      <Side active="digital-notebook" />
-      <div className="stack">
-        <img className="banner" src="/images/notebook-banner2.webp" alt="Digital Notebook: write, organise, revise" />
-        {gate ? <section className="panel auth">{gate}</section> : (
-          <div className={'nbgrid' + (full ? ' full' : '')}>
-            <div className="stack noprint">
-            <section className="panel">
-              <h2>📒 My Notebooks</h2>
-              <button className="btn gold" onClick={() => add()}>+ New Note</button>
-              <div className="filters">
-                <input value={q} onChange={e => setQ(e.target.value)} placeholder="🔍 Search notes" />
-                <select value={sub} onChange={e => setSub(e.target.value)}><option value="">All subjects ({notes.length})</option>{SUBJECTS.map(s => <option key={s} value={s}>{s} ({notes.filter(n => n.subject === s).length})</option>)}</select>
-              </div>
-              {list.map(n => <button key={n.id} className={'lesson' + (n.id === note.id ? ' on' : '')} onClick={() => open(n.id)}>📘 {n.title || 'Untitled'}<small>{n.subject}</small></button>)}
-            </section>
-            {note && (
+      <div className="leftcol noprint">
+        <Side active="digital-notebook" />
+        {!gate && note && (
               <div className="stack noprint tools">
                 <section className="panel"><h2>⚙️ Page Tools</h2><div className="quick">
                   <button className="card blue" onClick={() => add({ subject: note.subject })}>➕ Add Page</button>
@@ -226,6 +213,22 @@ export default function Notes() {
                 </div></section>
               </div>
             )}
+      </div>
+      <div className="stack">
+        <img className="banner" src="/images/notebook-banner2.webp" alt="Digital Notebook: write, organise, revise" />
+        {gate ? <section className="panel auth">{gate}</section> : (
+          <div className={'nbgrid' + (full ? ' full' : '')}>
+            <div className="stack noprint">
+            <section className="panel">
+              <h2>📒 My Notebooks</h2>
+              <button className="btn gold" onClick={() => add()}>+ New Note</button>
+              <div className="filters">
+                <input value={q} onChange={e => setQ(e.target.value)} placeholder="🔍 Search notes" />
+                <select value={sub} onChange={e => setSub(e.target.value)}><option value="">All subjects ({notes.length})</option>{SUBJECTS.map(s => <option key={s} value={s}>{s} ({notes.filter(n => n.subject === s).length})</option>)}</select>
+              </div>
+              {list.map(n => <button key={n.id} className={'lesson' + (n.id === note.id ? ' on' : '')} onClick={() => open(n.id)}>📘 {n.title || 'Untitled'}<small>{n.subject}</small></button>)}
+            </section>
+            
             </div>
             <section className="panel">
               <div className="thead noprint"><span>{note ? '✅ Saved' : ''}</span><Menu full={full} setFull={setFull} /></div>

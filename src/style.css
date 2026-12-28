@@ -240,3 +240,7 @@ main{grid-template-columns:minmax(0,1fr)}main>*,.grid>*,.two>*{min-width:0}
 .nbgrid .chip{padding:2px 8px;font-size:11px;margin:2px 2px 2px 0}.nbgrid .dot{width:20px;height:20px;border-width:2px;margin:0 2px}.meta input,.meta select{padding:4px 10px;font-size:13px}
 .roll{overflow:auto}.roll .sheet{width:800px;min-width:100%}
 @media(max-width:1600px){.nbgrid,.nbgrid>.tools{grid-template-columns:minmax(0,1fr)}.nbgrid>section{order:-1;padding:8px}.nbgrid>div>.tools{grid-template-columns:1fr}}
+/* Notebook list above the page, tools under the side menu */
+.leftcol{display:grid;gap:12px;align-content:start;min-width:0}.leftcol .tools{display:grid;gap:10px}
+.vpage .nbgrid{grid-template-columns:minmax(0,1fr)}.vpage .nbgrid>section{order:0}.vpage .nbgrid>div:first-child{order:-1}
+@media(max-width:900px){.leftcol .tools{grid-template-columns:1fr 1fr}}
