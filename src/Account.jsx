@@ -6,7 +6,7 @@ import ProfilePicker, { Avatar } from './Profile.jsx';
 
 export const db = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce' } }) : null;
 
-const KEYS = ['done', 'favVideos', 'lastVideo', 'bookmarks', 'goals', 'days', 'quizHistory', 'notes', 'plan', 'wgoals', 'habits', 'mymaps', 'goalsDone'];
+const KEYS = ['done', 'favVideos', 'lastVideo', 'bookmarks', 'goals', 'days', 'quizHistory', 'notes', 'plan', 'wgoals', 'habits', 'mymaps', 'goalsDone', 'aiHistory'];
 export const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 export const write = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); dispatchEvent(new Event('store')); };
 let userId = null, timer;
