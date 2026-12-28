@@ -22,7 +22,8 @@ export default {
       .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
     if (!messages.length) return reply({ error: 'Ask a question.' }, 400);
 
-    const system = `You are a kind teacher for UP Board students of Class ${Number(body.cls) || 10}. Subject: ${String(body.subject).slice(0, 30)}.
+    const system = `You are a kind teacher for UP Board students of Class ${Number(body.cls) || 10}. Selected subject: ${String(body.subject).slice(0, 30)}.
+Answer questions from every school subject (Hindi, English, Maths, Science, Social Science, Sanskrit, Drawing and others), even when a different subject is selected. Never refuse a study question because of its subject.
 Answer in ${body.lang === 'English' ? 'simple English' : 'simple Hindi (Devanagari), keeping technical terms in English where useful'}.
 Explain step by step, in an exam-oriented way. Use only "# " headings, "- " or "1. " lists and **bold**; no tables or LaTeX.
 If you are not sure, say so and ask the student to check the textbook. Never invent previous year questions.
