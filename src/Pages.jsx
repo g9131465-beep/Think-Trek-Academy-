@@ -7,6 +7,7 @@ import Notes from './Notes.jsx';
 import NotesPdfs from './Library.jsx';
 import Rooms from './Rooms.jsx';
 import Admin from './Admin.jsx';
+import Teacher from './Teacher.jsx';
 import MyProfile from './MyProfile.jsx';
 import PdfViewer, { Cover } from './Pdf.jsx';
 import { INFO } from './Info.jsx';
@@ -175,6 +176,7 @@ export default function Page({ path }) {
   if (route === 'study-planner') return <Planner key="planner" />;
   if (route === 'mind-maps-flashcards') return <MindMap key="mind" />;
   if (INFO[route]) { const View = INFO[route]; return <View key={route} />; }
+  if (route === 'ai-teacher') return <Teacher key="ai" />;
   if (route === 'courses') return <Box title="🎓 Courses"><Tiles items={CLASSES.map((c, i) => ['Class ' + c, '#/class-' + c, COLORS[i]])} /></Box>;
   if (route === 'subjects') return <Box title="📚 Subjects"><Tiles items={ALL_SUBJECTS.map((s, i) => [s, '#/' + slug(s), COLORS[i % 7]])} /></Box>;
   if (route === 'video-lectures') return <Videos key={path} init={{ cls: '10', sub: 'English', q: '' }} />;
