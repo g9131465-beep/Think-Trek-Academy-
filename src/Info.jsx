@@ -3,21 +3,46 @@ import { read, write } from './Account.jsx';
 import { VIDEOS, MATERIALS, CLASSES, subjectsFor } from './data.js';
 import { QUESTIONS } from './quiz-data.js';
 
-const CONTACT_EMAIL = ''; // यहाँ academy का email लिखें
-
 const Box = ({ title, children }) => <section className="panel auth"><h2>{title}</h2>{children}</section>;
 const P = ({ children }) => <p className="perk">{children}</p>;
 
-const About = () => <Box title="ℹ️ About Us"><P>Think Trek Academy is a learning website for UP Board students of Class 9 to 12, in Hindi and English medium.</P><P>Video lectures, notes, tests, a digital notebook and study rooms in one place.</P></Box>;
+const CONTACT = [
+  ['✉️ Email', 'g9131465@gmail.com', 'mailto:g9131465@gmail.com'],
+  ['📞 Phone', '9667529979', 'tel:+919667529979'],
+  ['📸 Instagram', '@thinktrek_academy', 'https://instagram.com/thinktrek_academy'],
+  ['💬 WhatsApp Channel', 'Follow our channel', 'https://whatsapp.com/channel/0029Vb9rYGUL7UVSUFgjDD3t'],
+  ['▶️ YouTube', 'ThinkTrek Academy', 'https://youtube.com/@thinktrekacademy4255']
+];
 
-const Contact = () => <Box title="📞 Contact">{CONTACT_EMAIL ? <P>Email: <a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a></P> : <P>Contact details will be added soon.</P>}</Box>;
+const Text = ({ title, children }) => <div className="perk"><h3>{title}</h3><p>{children}</p></div>;
+
+const About = () => (
+  <Box title="ℹ️ About ThinkTrek Academy">
+    <Text title="Who we are">ThinkTrek Academy is an online learning platform for UP Board students of Classes 9 to 12, in both Hindi and English medium. Our motto is Learn, Practice, Revise, Achieve.</Text>
+    <Text title="Our mission">We want every student to have clear, organised and exam-focused study material in one place, whatever their school or town.</Text>
+    <Text title="What we offer">Chapter-wise video lectures, notes and PDFs, tests and quizzes, a digital notebook, mind maps and flashcards, a study planner, study rooms and an AI Teacher. We keep adding content as the platform grows.</Text>
+    <Text title="Our commitment">Simple explanations, steady improvement and a respectful, safe space for learners. Your suggestions are always welcome.</Text>
+  </Box>
+);
+
+const Contact = () => (
+  <Box title="📞 Contact Us">
+    <p>Questions, suggestions or a problem with the website? We would be glad to hear from you.</p>
+    {CONTACT.map(([label, text, href]) => <a className="lesson" key={label} href={href} target="_blank" rel="noreferrer"><b>{label}</b><small>{text}</small></a>)}
+  </Box>
+);
 
 const Privacy = () => (
-  <Box title="🔒 Privacy">
-    <P><b>What we keep:</b> your name, class, email, the optional phone, district and date of birth, and what you save here (progress, test results, notes, plans, study room messages).</P>
-    <P><b>Who can see it:</b> your notes and results are private to your account. The site administrator can see names, classes, emails and reported messages. Study room members see your nickname and messages.</P>
-    <P><b>Services used:</b> Supabase (accounts and data), Cloudflare (hosting and the AI Teacher; your AI chats are saved in your account), YouTube (videos).</P>
-    <P><b>Under 18:</b> please use this site with your parent’s permission. A parent can ask for the account to be deleted.</P>
+  <Box title="🔒 Privacy Policy">
+    <p><small>Last updated: 30 December 2026</small></p>
+    <Text title="1. Information we collect">Account details (name, class, email), your nickname and profile picture, and optionally your phone number, district and date of birth. We also store what you create or do here: lesson progress, test results, notes and pictures, plans, goals, mind maps, AI Teacher chats, study room messages and reports.</Text>
+    <Text title="2. How we use it">Only to run your account and the learning features, keep the platform safe and respond to you. We do not sell your information and we do not show advertisements.</Text>
+    <Text title="3. Who can see it">Your notes, results and plans are private to your account. Site administrators can see names, email addresses, classes and reported messages, and have technical access to stored data in order to run the service. Study room members see your nickname, picture and messages.</Text>
+    <Text title="4. Services we use">Supabase (accounts and data), Cloudflare (hosting and the AI Teacher), YouTube (video lectures), Google Fonts and cdnjs (fonts and the PDF viewer). Voice typing uses your browser’s speech service. These services process data under their own policies.</Text>
+    <Text title="5. Storage on your device">Your browser stores your login session and study progress so that the website works smoothly.</Text>
+    <Text title="6. Children and parents">Students under 18 should use ThinkTrek Academy only with a parent’s or guardian’s permission. Please do not share personal details in study rooms or with the AI Teacher.</Text>
+    <Text title="7. Your choices">You can edit your profile at any time. To get a copy of your data or have your account deleted, you or your parent can email g9131465@gmail.com.</Text>
+    <Text title="8. Changes">We may update this policy and will change the date above when we do.</Text>
   </Box>
 );
 

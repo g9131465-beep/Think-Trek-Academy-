@@ -254,3 +254,4 @@ main{grid-template-columns:minmax(0,1fr)}main>*,.grid>*,.two>*{min-width:0}
 @media(max-width:1200px){.tutor{grid-template-columns:minmax(0,1fr)}.tgirl{display:none}}
 @media(max-width:640px){.modes,.examples{grid-template-columns:1fr 1fr}}
 .modes .card b{font-size:15px}.modes .card small{font-size:12px}.toolhead{font-size:16px;padding:4px}
+.perk h3{font-size:17px}a.lesson small{display:block;overflow-wrap:anywhere}
