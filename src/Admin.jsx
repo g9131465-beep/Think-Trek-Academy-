@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useUser, db } from './Account.jsx';
-import { VIDEOS, ALL_SUBJECTS, subjectsFor } from './data.js';
+import { VIDEOS, MATERIALS, ALL_SUBJECTS, subjectsFor } from './data.js';
 import { QUESTIONS } from './quiz-data.js';
 import Templates from './Templates.jsx';
 
@@ -63,10 +63,11 @@ function Content({ table }) {
   const values = toForm(edit);
   return (
     <>
+      <datalist id="chapter-names">{[...new Set([...VIDEOS, ...MATERIALS, ...QUESTIONS].map(x => x.chapter))].map(c => <option key={c} value={c} />)}</datalist>
       <form onSubmit={submit} key={edit.id || 'new'}>
         {fields.map(([k, label, opts]) => opts
           ? <label key={k}>{label}<select name={k} defaultValue={values[k]}>{opts.map(o => <option key={o}>{o}</option>)}</select></label>
-          : <input key={k} name={k} placeholder={label} defaultValue={values[k] ?? ''} required={k !== 'pyq' && k !== 'why'} maxLength="500" />)}
+          : <input key={k} name={k} list={k === 'chapter' ? 'chapter-names' : undefined} autoComplete="off" placeholder={label} defaultValue={values[k] ?? ''} required={k !== 'pyq' && k !== 'why'} maxLength="500" />)}
         {table === 'materials' && <label>PDF file (max 10 MB)<input type="file" name="pdf" accept="application/pdf" /></label>}
         <button className="btn purple" disabled={busy}>{busy ? 'Saving…' : edit.id ? 'Update' : 'Add'}</button>
       </form>
